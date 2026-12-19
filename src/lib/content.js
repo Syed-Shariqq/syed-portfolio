@@ -1,4 +1,17 @@
-import { modes } from '../data/portfolio.js';
+import { modes, writeups } from '../data/portfolio.js';
+
+const WRITEUP_PRIORITY_SLUG = {
+  engineer: 'admin-updates-silently-failed', // RLS
+  intern: 'crash-before-variable-existed', // TDZ
+};
+
+const SECTION_INTROS = {
+  writeups: {
+    neutral: 'Real bugs from real projects, and what each one taught me.',
+    intern: 'Bugs I hit while learning to ship, and what each one taught me.',
+    engineer: 'Bugs that taught me how the system actually works.',
+  },
+};
 
 function resolveMode(mode) {
   if (mode === 'intern' || mode === 'engineer') {
@@ -49,4 +62,31 @@ export function getStats(mode) {
  */
 export function getDefaultView(mode) {
   return resolveMode(mode).projectDefaultView;
+}
+
+/**
+ * Returns write-up slugs ordered for the active mode, keeping remaining order stable.
+ * - engineer: RLS write-up first
+ * - intern: TDZ write-up first
+ * - neutral/null: default data order
+ */
+export function getWriteupOrder(mode) {
+  const allSlugs = writeups.map((item) => item.slug);
+  const firstSlug = WRITEUP_PRIORITY_SLUG[mode];
+  if (!firstSlug || !allSlugs.includes(firstSlug)) {
+    return allSlugs;
+  }
+  return [firstSlug, ...allSlugs.filter((slug) => slug !== firstSlug)];
+}
+
+/**
+ * Returns a mode-aware intro line for the requested section.
+ */
+export function getSectionIntro(mode, section) {
+  const intros = SECTION_INTROS[section];
+  if (!intros) return '';
+  if (mode === 'intern' || mode === 'engineer') {
+    return intros[mode];
+  }
+  return intros.neutral;
 }

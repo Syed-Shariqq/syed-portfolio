@@ -7,6 +7,9 @@ import TopBar from './components/TopBar';
 import DepthGauge from './components/DepthGauge';
 import Hero from './components/Hero';
 import ProjectSection from './components/ProjectSection';
+import MoreWork from './components/MoreWork';
+import HowIThink from './components/HowIThink';
+import SkillsMap from './components/SkillsMap';
 import { projects } from './data/portfolio';
 import { useCurrentLayer } from './hooks/useCurrentLayer';
 import { scrollToTarget } from './lib/scroll';
@@ -78,6 +81,15 @@ export default function App() {
                 className="relative z-20"
               />
             )}
+            <Layer
+              layer="system"
+              className="relative z-20 !pt-0"
+              containerClassName="flex flex-col gap-20"
+            >
+              <MoreWork />
+              <HowIThink />
+              <SkillsMap />
+            </Layer>
             {LOWER_LAYERS.map(({ layer, id, label, nextHref, className }) => (
               <Layer
                 key={layer}
