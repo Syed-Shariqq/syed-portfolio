@@ -34,6 +34,7 @@ export default function PeelToggle({ hasSystemView, activeView, onSelect, idPref
     <div
       role="tablist"
       aria-label="Project view"
+      data-cursor="peel"
       className="inline-flex items-center rounded-pill border border-line bg-layer p-1"
     >
       {tabs.map((tab, index) => {

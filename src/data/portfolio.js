@@ -4,6 +4,8 @@ export const profile = {
   education: 'B.E. Computer Science, AMC Engineering College, second year, expected 2029',
   codingSince: 'September 2025',
   leetcode: '300+ problems solved',
+  // TO CONFIRM with owner
+  availability: 'Open to internships and engineering roles',
 };
 
 export const links = {

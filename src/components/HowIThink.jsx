@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import WriteupCard from './WriteupCard';
+import ScrambleLabel from './ScrambleLabel';
 import { writeups } from '../data/portfolio';
 import { useMode } from '../context/ModeContext';
 import { getSectionIntro, getWriteupOrder } from '../lib/content';
@@ -91,7 +92,9 @@ export default function HowIThink() {
       className="flex flex-col gap-8 border-t border-line pt-16"
     >
       <div data-reveal="" className="flex flex-col gap-3">
-        <p className="type-mono text-muted">HOW I THINK</p>
+        <p className="type-mono text-muted">
+          <ScrambleLabel text="HOW I THINK" />
+        </p>
         <h2 className="type-h2 font-display font-semibold text-fg">Debugging notes</h2>
         <p
           aria-live="polite"

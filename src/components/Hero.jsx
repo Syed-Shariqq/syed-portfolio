@@ -419,7 +419,7 @@ export default function Hero() {
           ref={textScrollRef}
           className="relative z-40 mt-3 flex w-full flex-col items-start gap-2.5 md:mt-5 md:gap-4 lg:absolute lg:bottom-8 lg:left-gutter-lg lg:mt-0 lg:max-w-[490px] xl:bottom-10 xl:max-w-[520px] will-change-transform"
         >
-          <h1 className="type-hero font-display font-semibold text-fg">
+          <h1 tabIndex={-1} className="type-hero font-display font-semibold text-fg outline-none">
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-hero-line="" className="block whitespace-nowrap will-change-transform">
                 Systems with{' '}
