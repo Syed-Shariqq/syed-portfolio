@@ -151,12 +151,11 @@ export const projects = [
     knownLimits: [],
     systemView: 'failover',
     screenshots: [
+      'skillgate-landing',
       'skillgate-dashboard',
-      'skillgate-candidate-profile',
       'skillgate-assessment-mcq',
       'skillgate-result',
       'skillgate-roadmap',
-      'skillgate-landing',
     ],
   },
   {
@@ -181,7 +180,7 @@ export const projects = [
     ],
     facts: [
       'One shared product row per URL across users, each URL scraped once',
-      'Scheduler every 6 minutes, batches of 50, fixed 8-thread ExecutorService',
+      'Scheduler built for 6-minute cycles, paginated batches of 50, fixed 8-thread ExecutorService (the live demo runs every 6 hours)',
       'Optimistic locking (@Version) for concurrent writes on shared product records',
       'Redis OTP auth with 1-minute cooldown, 3-attempt lockout, self-expiring keys',
       'Stateless JWT sessions (30-day tokens)',
@@ -193,7 +192,11 @@ export const projects = [
       live: 'https://price-tracker-sooty-xi.vercel.app/',
       repo: 'https://github.com/Syed-Shariqq/Price-Tracker',
     },
-    knownLimits: ['Scraper currently supports one site (books.toscrape.com)'],
+    knownLimits: [
+      'Scraper currently supports one site (books.toscrape.com)',
+      'The live demo runs on seeded demo data.',
+      'The live demo fetches prices every 6 hours to save resources; the scheduler is designed for 6-minute cycles.',
+    ],
     systemView: 'scraper',
     screenshots: [
       'costtrack-landing',
@@ -228,6 +231,67 @@ export const projects = [
       repo: null,
     },
     knownLimits: [],
+    systemView: null,
+    screenshots: [],
+  },
+  {
+    slug: 'shift-planner',
+    name: 'ShiftPlanner',
+    tagline: 'Workforce scheduling app with admin and employee roles',
+    status: 'code only',
+    stack: [
+      'React 19',
+      'React Router',
+      'Vite',
+      'Tailwind CSS',
+      'Node.js',
+      'Express 5',
+      'PostgreSQL',
+      'JWT',
+      'bcrypt',
+    ],
+    facts: [
+      'Admins manage shift templates, weekly rosters and assignments',
+      'Employees view their shifts in a calendar and request swaps',
+      'Admins approve or reject swap requests',
+      'Scheduling analytics and shift-history reports for admins',
+      'JWT authentication with bcrypt-hashed passwords and role-based routes',
+    ],
+    links: {
+      live: null,
+      repo: 'https://github.com/Syed-Shariqq/shift-planner',
+    },
+    knownLimits: [],
+    systemView: null,
+    screenshots: [],
+  },
+  {
+    slug: 'personal-productivity-backend',
+    name: 'Personal Productivity Backend',
+    tagline: 'Single-user document and productivity backend',
+    status: 'code only',
+    stack: [
+      'Java 17',
+      'Spring Boot 3',
+      'Spring Data JPA',
+      'Spring Security (HTTP Basic)',
+      'MySQL',
+      'Maven',
+    ],
+    facts: [
+      'Notes with folder-based organization',
+      'Media upload and file management',
+      'Scheduled email sending',
+      'QR code generation and PDF conversion',
+      'Search history tracking',
+    ],
+    links: {
+      live: null,
+      repo: 'https://github.com/Syed-Shariqq/Personal-Productivity-Backend',
+    },
+    knownLimits: [
+      'Single-user only, HTTP Basic authentication (JWT and multi-user support are planned)',
+    ],
     systemView: null,
     screenshots: [],
   },
@@ -271,8 +335,15 @@ export const hackathons = [
     slug: 'resqnet',
     name: 'ResQNet',
     summary:
-      'Disaster emergency communications system featuring a three-state network engine (ONLINE, DEGRADED, OFFLINE) and AI triage.',
-    stack: ['React', 'Vite', 'Spring Boot', 'PostgreSQL', 'Gemini API'],
+      'Offline-first disaster coordination system: requests fall back from internet to SMS to a local relay queue, then sync when connectivity returns.',
+    stack: ['React 18', 'Vite', 'Leaflet', 'Spring Boot', 'Maven', 'OpenStreetMap Nominatim'],
+    facts: [
+      'A network-aware resilience engine routes each request as online, degraded (compressed SMS payload) or offline (local queue)',
+      'A sync engine bulk-pushes queued requests once connectivity returns',
+      'A dispatcher dashboard on a Leaflet map tracks pending, assigned and resolved requests',
+      'Location autocomplete with Nominatim, coordinates cached locally',
+    ],
+    knownLimits: ['SMS and relay channels are simulated', 'The offline queue uses localStorage'],
     links: {
       live: null,
       repo: null,
@@ -284,6 +355,8 @@ export const hackathons = [
     name: 'EduAura',
     summary: 'College management system built in a 6-hour hackathon.',
     stack: ['React', 'Supabase', 'Groq'],
+    facts: [],
+    knownLimits: [],
     links: {
       live: null,
       repo: null,
@@ -293,10 +366,17 @@ export const hackathons = [
   {
     slug: 'horizon-university',
     name: 'Horizon University',
-    summary: 'College website built for a hackathon with a Gold, Navy and Cream design system.',
-    stack: ['React', 'Tailwind CSS'],
+    summary:
+      'Multi-page university website with programs, admissions flow, research hub and campus map.',
+    stack: ['React', 'Tailwind CSS', 'React Router'],
+    facts: [
+      'Program comparison',
+      'Admissions checklist with a deadline countdown',
+      'Responsive multi-page app built from reusable components',
+    ],
+    knownLimits: [],
     links: {
-      live: null,
+      live: 'https://enchanting-paletas-8bdf91.netlify.app/',
       repo: null,
     },
     won: null,
@@ -306,7 +386,7 @@ export const hackathons = [
 export const skills = {
   Languages: ['Java', 'JavaScript', 'SQL', 'Python'],
   Frontend: ['React', 'Vite', 'Tailwind CSS', 'TanStack Query'],
-  Backend: ['Spring Boot', 'Spring Security', 'Node.js', 'Supabase', 'REST API design'],
+  Backend: ['Spring Boot', 'Spring Security', 'Node.js', 'Express', 'Supabase', 'REST API design'],
   Databases: ['PostgreSQL', 'MySQL', 'Redis'],
   Tools: ['Docker', 'Git', 'Vercel', 'Stripe API'],
   Concepts: [

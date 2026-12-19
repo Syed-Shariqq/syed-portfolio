@@ -21,6 +21,8 @@ const PHONE_PATTERN =
 
 const HACKATHON_WIN_PATTERN = /\b(winner|won|first place|award)\b/i;
 
+const RESQNET_FORBIDDEN_TERMS = ['gemini', 'llm', 'postgres', 'ai triage'];
+
 const HTTP_URL_PATTERN = /\bhttp:\/\/[^\s"'`]+/i;
 
 const errors = [];
@@ -179,6 +181,13 @@ if (!Array.isArray(portfolio.projects) || portfolio.projects.length === 0) {
     if (!project.links || typeof project.links !== 'object') {
       errors.push(`Missing links object at ${pp}.links`);
     } else {
+      if (project.status === 'code only' && project.links.live !== null) {
+        if (!isNonEmptyString(project.links.live) || !project.links.live.startsWith('https://')) {
+          errors.push(
+            `Code-only project has non-null live link without HTTPS URL at ${pp}.links.live: "${project.links.live}"`
+          );
+        }
+      }
       checkUrl(project.links.live, `${pp}.links.live`, { allowNull: true });
       checkUrl(project.links.repo, `${pp}.links.repo`, { allowNull: true });
     }
@@ -221,6 +230,21 @@ if (!Array.isArray(portfolio.hackathons) || portfolio.hackathons.length === 0) {
     requireString(hackathon, 'name', hp);
     requireString(hackathon, 'summary', hp);
     requireStringArray(hackathon.stack, `${hp}.stack`);
+    if (hackathon.facts !== undefined) {
+      requireStringArray(hackathon.facts, `${hp}.facts`, { allowEmpty: true });
+    }
+    requireStringArray(hackathon.knownLimits, `${hp}.knownLimits`, { allowEmpty: true });
+
+    if (hackathon.slug === 'resqnet') {
+      walkStrings(hackathon, hp, (text, path) => {
+        const lower = text.toLowerCase();
+        for (const term of RESQNET_FORBIDDEN_TERMS) {
+          if (lower.includes(term)) {
+            errors.push(`Forbidden term "${term}" found in resqnet at ${path}: "${text}"`);
+          }
+        }
+      });
+    }
 
     if (!hackathon.links || typeof hackathon.links !== 'object') {
       errors.push(`Missing links object at ${hp}.links`);

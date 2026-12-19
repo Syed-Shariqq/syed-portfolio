@@ -2,12 +2,17 @@ import { useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { links, profile, projects, skills } from '../data/portfolio';
+import { hackathons, links, profile, projects, skills } from '../data/portfolio';
 import ScrambleLabel from './ScrambleLabel';
 import { buildSkillsIndex } from '../lib/skills';
 import { easeStrata } from '../lib/ease';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const ALL_BUILDS = [
+  ...projects.map((p) => ({ slug: p.slug, name: p.name, stack: p.stack, kind: 'project' })),
+  ...hackathons.map((h) => ({ slug: h.slug, name: h.name, stack: h.stack, kind: 'hackathon' })),
+];
 
 export default function SkillsMap() {
   const sectionRef = useRef(null);
@@ -15,7 +20,7 @@ export default function SkillsMap() {
   const [activeSkill, setActiveSkill] = useState(null);
 
   const { skillToProjects, projectToSkills } = useMemo(
-    () => buildSkillsIndex(skills, projects),
+    () => buildSkillsIndex(skills, ALL_BUILDS),
     []
   );
 
@@ -75,42 +80,47 @@ export default function SkillsMap() {
         data-reveal=""
         className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
       >
-        {/* Left: three project chips */}
+        {/* Left: project and hackathon chips */}
         <div className="flex flex-col gap-3 lg:col-span-4">
-          <p className="type-mono text-[10px] text-muted">Projects</p>
-          <div className="flex flex-col gap-2.5">
-            {projects.map((project) => {
-              const isSelected = activeProject === project.slug;
+          <p className="type-mono text-[10px] text-muted">Projects &amp; hackathons</p>
+          <div className="flex flex-col gap-2">
+            {ALL_BUILDS.map((build) => {
+              const isSelected = activeProject === build.slug;
               const isMatchedBySkill =
-                hasSkillFilter && skillToProjects[activeSkill].includes(project.slug);
+                hasSkillFilter && skillToProjects[activeSkill].includes(build.slug);
               const isDimmed =
                 (hasSkillFilter && !isMatchedBySkill) || (hasProjectFilter && !isSelected);
 
               return (
                 <button
-                  key={project.slug}
+                  key={build.slug}
                   type="button"
                   onMouseEnter={() => {
                     setActiveSkill(null);
-                    setActiveProject(project.slug);
+                    setActiveProject(build.slug);
                   }}
                   onMouseLeave={() => setActiveProject(null)}
                   onFocus={() => {
                     setActiveSkill(null);
-                    setActiveProject(project.slug);
+                    setActiveProject(build.slug);
                   }}
                   onBlur={() => setActiveProject(null)}
-                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-card border px-4 py-3 text-left transition-all duration-200 ease-[var(--ease-strata)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 rounded-card border px-4 py-2.5 text-left transition-all duration-200 ease-[var(--ease-strata)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     isSelected || isMatchedBySkill
                       ? 'border-fg bg-fg/5 text-fg'
                       : 'border-line text-fg hover:border-fg'
                   } ${isDimmed ? 'opacity-40' : 'opacity-100'}`}
                 >
-                  <span className="font-display text-base font-semibold tracking-tight">
-                    {project.name}
+                  <span className="flex flex-col gap-0.5">
+                    <span className="font-display text-sm font-semibold tracking-tight md:text-base">
+                      {build.name}
+                    </span>
+                    {build.kind === 'hackathon' && (
+                      <span className="type-mono text-[9px] text-muted">Hackathon</span>
+                    )}
                   </span>
                   <span className="type-mono shrink-0 text-[10px] text-muted tabular-nums">
-                    {projectToSkills[project.slug]?.length ?? 0} linked
+                    {projectToSkills[build.slug]?.length ?? 0} linked
                   </span>
                 </button>
               );

@@ -123,7 +123,7 @@ export default function SystemScraper() {
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      logger.collect('Scheduler triggered batch cycle (every 6 min)');
+      logger.collect('Scheduler triggered batch cycle (6-minute cycle in code)');
       logger.collect('Loaded page batch of 50 URLs');
       logger.collect('Fanned out across 8 worker threads');
       logger.collect('Updated shared product rows and appended price history');
@@ -160,7 +160,7 @@ export default function SystemScraper() {
       const histDot = convergeHistoryRef.current;
 
       if (batchDot) {
-        tl.call(() => logger.push('Scheduler triggered batch cycle (every 6 min)'));
+        tl.call(() => logger.push('Scheduler triggered batch cycle (6-minute cycle in code)'));
         tl.fromTo(
           batchDot,
           { opacity: 1, attr: { cx: 74, cy: 118 } },
@@ -324,7 +324,7 @@ export default function SystemScraper() {
         >
           <title id="scraper-svg-title">CostTrack scraper batch pipeline</title>
           <desc id="scraper-svg-desc">
-            A scheduler triggers every 6 minutes, loads page batches of 50 URLs, fans work across 8
+            A scheduler (6-minute cycle in code) loads page batches of 50 URLs, fans work across 8
             worker threads, and updates shared product rows and price history.
           </desc>
 
@@ -367,9 +367,9 @@ export default function SystemScraper() {
             y="130"
             textAnchor="middle"
             fill="var(--layer-muted)"
-            className="font-mono text-[9px]"
+            className="font-mono text-[8px]"
           >
-            (every 6 min)
+            (6-min cycle in code)
           </text>
 
           {/* Batches of 50 */}
