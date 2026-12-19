@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" fill="none">
+  <rect width="1600" height="1000" fill="#E3DBCA" />
+  <rect x="64" y="64" width="1472" height="872" rx="20" stroke="#C8C0AE" stroke-width="2" />
+  <rect x="240" y="190" width="1120" height="72" rx="16" fill="#CFC7B5" />
+  <rect x="400" y="294" width="800" height="28" rx="10" fill="#D8CFBC" />
+  <rect x="650" y="366" width="300" height="64" rx="32" fill="#CFC7B5" />
+  <rect x="112" y="504" width="436" height="356" rx="14" fill="#D8CFBC" />
+  <rect x="582" y="504" width="436" height="356" rx="14" fill="#DCD4C2" />
+  <rect x="1052" y="504" width="436" height="356" rx="14" fill="#D8CFBC" />
+  <text
+    x="800"
+    y="698"
+    text-anchor="middle"
+    fill="#5C584F"
+    font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="42"
+    letter-spacing="3"
+  >
+    skillgate-landing
+  </text>
+</svg>
