@@ -3,6 +3,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useMode } from '../context/ModeContext';
 import { links } from '../data/portfolio';
 import { copyToClipboard } from '../lib/clipboard';
+import { hasPublishedWriteups } from '../lib/content';
 import { scrollToTarget } from '../lib/scroll';
 
 function fuzzyScore(query, target) {
@@ -51,7 +52,9 @@ export default function CommandPalette({ onClose, onEmailCopied }) {
       { id: 'proof', label: 'Go to Proof', shortcut: 'P', run: go('#proof') },
       { id: 'system', label: 'Go to System view', shortcut: 'S', run: go('#system') },
       { id: 'more-work', label: 'Go to More work', run: go('#more-work') },
-      { id: 'how-i-think', label: 'Go to How I think', run: go('#how-i-think') },
+      ...(hasPublishedWriteups()
+        ? [{ id: 'how-i-think', label: 'Go to How I think', run: go('#how-i-think') }]
+        : []),
       { id: 'skills', label: 'Go to Skills', run: go('#skills') },
       { id: 'contact', label: 'Go to Contact', shortcut: 'C', run: go('#contact') },
       { id: 'github', label: 'Open GitHub', run: open(links.github) },
@@ -158,7 +161,7 @@ export default function CommandPalette({ onClose, onEmailCopied }) {
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[36px] shrink-0 cursor-pointer rounded-pill border border-line px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted hover:border-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-[44px] min-w-[44px] shrink-0 cursor-pointer rounded-pill border border-line px-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted hover:border-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Esc
           </button>

@@ -1,12 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import ErrorBoundary from './ErrorBoundary';
 
-const Lightbox = lazy(() => import('./Lightbox'));
+const loadLightbox = () => import('./Lightbox');
 
 export default function Gallery({ slides = [], projectName = 'Project', onLightboxChange }) {
   const trackRef = useRef(null);
   const slideRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [lightboxRetryKey, setLightboxRetryKey] = useState(0);
+  const [LightboxComp, setLightboxComp] = useState(() => lazy(loadLightbox));
+
+  const handleRetryLightbox = () => {
+    setLightboxComp(() => lazy(loadLightbox));
+    setLightboxRetryKey((prev) => prev + 1);
+  };
 
   useEffect(() => {
     const track = trackRef.current;
@@ -166,7 +174,7 @@ export default function Gallery({ slides = [], projectName = 'Project', onLightb
                 aria-label={`Go to screenshot ${index + 1}: ${slide.caption}`}
                 aria-current={isActive ? 'true' : undefined}
                 onClick={() => scrollToSlide(index)}
-                className="inline-flex min-h-[44px] min-w-[32px] cursor-pointer items-center justify-center rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <span
                   className={`block h-1.5 rounded-pill transition-all duration-200 ease-[var(--ease-strata)] ${
@@ -180,9 +188,11 @@ export default function Gallery({ slides = [], projectName = 'Project', onLightb
       )}
 
       {lightboxIndex !== null && (
-        <Suspense fallback={null}>
-          <Lightbox slides={slides} initialIndex={lightboxIndex} onClose={closeLightbox} />
-        </Suspense>
+        <ErrorBoundary key={lightboxRetryKey} variant="view" onRetry={handleRetryLightbox}>
+          <Suspense fallback={null}>
+            <LightboxComp slides={slides} initialIndex={lightboxIndex} onClose={closeLightbox} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </div>
   );

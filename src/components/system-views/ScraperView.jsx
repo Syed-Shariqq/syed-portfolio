@@ -1,7 +1,8 @@
 import { lazy, Suspense, useId, useRef, useState } from 'react';
+import ErrorBoundary from '../ErrorBoundary';
 
-const SystemScraper = lazy(() => import('./SystemScraper'));
-const SystemAuth = lazy(() => import('./SystemAuth'));
+const loadScraper = () => import('./SystemScraper');
+const loadAuth = () => import('./SystemAuth');
 
 const SUB_TABS = [
   { id: 'scraper', label: 'Scraper' },
@@ -22,8 +23,17 @@ function SubViewSkeleton() {
 
 export default function ScraperView() {
   const [activeTab, setActiveTab] = useState('scraper');
+  const [retryKey, setRetryKey] = useState(0);
+  const [ScraperComp, setScraperComp] = useState(() => lazy(loadScraper));
+  const [AuthComp, setAuthComp] = useState(() => lazy(loadAuth));
   const idPrefix = useId();
   const tabRefs = useRef([]);
+
+  const handleRetry = () => {
+    setScraperComp(() => lazy(loadScraper));
+    setAuthComp(() => lazy(loadAuth));
+    setRetryKey((prev) => prev + 1);
+  };
 
   const handleKeyDown = (event, index) => {
     let nextIndex = null;
@@ -82,9 +92,11 @@ export default function ScraperView() {
         aria-labelledby={`${idPrefix}-tab-${activeTab}`}
         className="w-full"
       >
-        <Suspense fallback={<SubViewSkeleton />}>
-          {activeTab === 'scraper' ? <SystemScraper /> : <SystemAuth />}
-        </Suspense>
+        <ErrorBoundary key={`${activeTab}-${retryKey}`} variant="view" onRetry={handleRetry}>
+          <Suspense fallback={<SubViewSkeleton />}>
+            {activeTab === 'scraper' ? <ScraperComp /> : <AuthComp />}
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </div>
   );

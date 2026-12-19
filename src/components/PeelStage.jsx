@@ -1,7 +1,8 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import ErrorBoundary from './ErrorBoundary';
 import Gallery from './Gallery';
-import { systemViews } from './system-views/registry';
+import { createSystemView, systemViewLoaders } from './system-views/registry';
 import { easeStrata } from '../lib/ease';
 
 function SystemSkeleton() {
@@ -30,13 +31,23 @@ export default function PeelStage({
   const timelineRef = useRef(null);
   const prevViewRef = useRef(activeView);
   const [systemMounted, setSystemMounted] = useState(activeView === 'system');
+  const [systemRetryKey, setSystemRetryKey] = useState(0);
+  const [SystemComponent, setSystemComponent] = useState(() =>
+    systemViewId ? createSystemView(systemViewId) : null
+  );
 
   if (activeView === 'system' && !systemMounted) {
     setSystemMounted(true);
   }
 
-  const SystemComponent = systemViewId ? (systemViews[systemViewId] ?? null) : null;
-  const effectiveView = SystemComponent ? activeView : 'product';
+  const hasSystemView = Boolean(systemViewId && systemViewLoaders[systemViewId]);
+  const effectiveView = hasSystemView ? activeView : 'product';
+
+  const handleRetrySystem = () => {
+    if (!systemViewId) return;
+    setSystemComponent(() => createSystemView(systemViewId));
+    setSystemRetryKey((prev) => prev + 1);
+  };
 
   useEffect(() => {
     const productEl = productPanelRef.current;
@@ -168,10 +179,12 @@ export default function PeelStage({
         inert={!isProductActive}
         className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer"
       >
-        <Gallery slides={slides} projectName={projectName} onLightboxChange={onLightboxChange} />
+        <ErrorBoundary variant="view">
+          <Gallery slides={slides} projectName={projectName} onLightboxChange={onLightboxChange} />
+        </ErrorBoundary>
       </div>
 
-      {SystemComponent && (
+      {hasSystemView && (
         <div
           ref={systemPanelRef}
           id={`${idPrefix}-panel-system`}
@@ -181,10 +194,12 @@ export default function PeelStage({
           inert={!isSystemActive}
           className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer"
         >
-          {systemMounted ? (
-            <Suspense fallback={<SystemSkeleton />}>
-              <SystemComponent />
-            </Suspense>
+          {systemMounted && SystemComponent ? (
+            <ErrorBoundary key={systemRetryKey} variant="view" onRetry={handleRetrySystem}>
+              <Suspense fallback={<SystemSkeleton />}>
+                <SystemComponent />
+              </Suspense>
+            </ErrorBoundary>
           ) : (
             <SystemSkeleton />
           )}
