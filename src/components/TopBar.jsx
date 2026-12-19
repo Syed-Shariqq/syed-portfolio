@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Button from './Button';
+import ScrambleLabel from './ScrambleLabel';
 import { scrollToTarget } from '../lib/scroll';
 
 export default function TopBar({ currentLayer = 'surface' }) {
@@ -44,7 +45,7 @@ export default function TopBar({ currentLayer = 'surface' }) {
             rel="noopener noreferrer"
             className="px-4 md:px-5"
           >
-            Resume
+            <ScrambleLabel text="Resume" />
           </Button>
           <Button
             variant="ghost"
@@ -52,7 +53,7 @@ export default function TopBar({ currentLayer = 'surface' }) {
             onClick={(event) => handleAnchorClick(event, '#contact')}
             className="px-4 md:px-5"
           >
-            Contact
+            <ScrambleLabel text="Contact" />
           </Button>
         </nav>
       </div>

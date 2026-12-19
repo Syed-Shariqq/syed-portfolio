@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { links, profile, projects, skills } from '../data/portfolio';
+import ScrambleLabel from './ScrambleLabel';
 import { buildSkillsIndex } from '../lib/skills';
 import { easeStrata } from '../lib/ease';
 
@@ -64,7 +65,9 @@ export default function SkillsMap() {
       className="flex flex-col gap-8 border-t border-line pt-16"
     >
       <div data-reveal="" className="flex flex-col gap-2">
-        <p className="type-mono text-muted">SKILLS</p>
+        <p className="type-mono text-muted">
+          <ScrambleLabel text="SKILLS" />
+        </p>
         <h2 className="type-h2 font-display font-semibold text-fg">Stack &amp; foundations</h2>
       </div>
 

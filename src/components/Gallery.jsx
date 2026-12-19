@@ -86,6 +86,7 @@ export default function Gallery({ slides = [], projectName = 'Project' }) {
         role="region"
         aria-roledescription="carousel"
         aria-label={`${projectName} screenshots`}
+        data-cursor="drag"
         onKeyDown={handleKeyDown}
         className="no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >

@@ -6,6 +6,7 @@ import Layer from './Layer';
 import Button from './Button';
 import PeelToggle from './PeelToggle';
 import PeelStage from './PeelStage';
+import ScrambleLabel from './ScrambleLabel';
 import { gallery } from '../data/assets';
 import { useMode } from '../context/ModeContext';
 import { getDefaultView } from '../lib/content';
@@ -72,7 +73,7 @@ export default function ProjectSection({
         {/* Left column: 5 cols */}
         <div className="flex flex-col items-start gap-5 lg:col-span-5">
           <p data-reveal="" className="type-mono text-muted">
-            {sectionLabel}
+            <ScrambleLabel text={sectionLabel} />
           </p>
 
           <h2 data-reveal="" className="type-h2 font-display font-semibold text-fg">

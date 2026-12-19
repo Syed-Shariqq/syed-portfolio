@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import TiltCard from './TiltCard';
 import Button from './Button';
+import ScrambleLabel from './ScrambleLabel';
 import { hackathons, projects } from '../data/portfolio';
 import { easeStrata } from '../lib/ease';
 
@@ -44,7 +45,9 @@ export default function MoreWork() {
       className="flex flex-col gap-8 border-t border-line pt-16"
     >
       <div data-reveal="" className="flex flex-col gap-2">
-        <p className="type-mono text-muted">MORE WORK</p>
+        <p className="type-mono text-muted">
+          <ScrambleLabel text="MORE WORK" />
+        </p>
         <h2 className="type-h2 font-display font-semibold text-fg">
           Other builds &amp; hackathons
         </h2>
