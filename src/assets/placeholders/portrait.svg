@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 2000" width="1600" height="2000" fill="none">
+  <defs>
+    <linearGradient id="torso" x1="800" y1="900" x2="800" y2="2000" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#353430" />
+      <stop offset="1" stop-color="#1E1F1C" />
+    </linearGradient>
+    <linearGradient id="head" x1="800" y1="260" x2="800" y2="920" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4A4841" />
+      <stop offset="1" stop-color="#2D2C28" />
+    </linearGradient>
+  </defs>
+  <!-- Shoulders & torso -->
+  <path
+    d="M170 2000C188 1590 368 1280 618 1188C676 1166 720 1126 720 1068V972H880V1068C880 1126 924 1166 982 1188C1232 1280 1412 1590 1430 2000H170Z"
+    fill="url(#torso)"
+  />
+  <!-- Neck -->
+  <path d="M694 868H906V1090C858 1138 742 1138 694 1090V868Z" fill="#32312C" />
+  <!-- Head & hair silhouette -->
+  <path
+    d="M800 278C618 278 524 410 524 584C524 764 646 936 800 936C954 936 1076 764 1076 584C1076 410 982 278 800 278Z"
+    fill="url(#head)"
+  />
+  <path
+    d="M524 574C510 470 546 320 676 266C770 226 914 234 996 312C1068 380 1092 486 1076 574C1048 492 1004 422 920 398C824 370 688 378 606 436C560 468 538 518 524 574Z"
+    fill="#23221F"
+  />
+  <!-- Subtle shoulder seam lines -->
+  <path d="M618 1188C686 1246 744 1272 800 1272C856 1272 914 1246 982 1188" stroke="#5C584F" stroke-opacity="0.35" stroke-width="6" />
+</svg>

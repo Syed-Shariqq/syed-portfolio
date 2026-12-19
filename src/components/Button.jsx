@@ -1,5 +1,5 @@
 const BASE_CLASSES =
-  'inline-flex min-h-[44px] items-center justify-center rounded-pill px-6 py-2.5 font-sans text-sm font-medium leading-none transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer';
+  'inline-flex min-h-[44px] items-center justify-center rounded-pill px-6 py-2.5 font-sans text-sm font-medium leading-none transition-opacity duration-200 ease-[var(--ease-strata)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent cursor-pointer';
 
 const VARIANT_CLASSES = {
   primary: 'bg-accent text-on-accent hover:opacity-90',

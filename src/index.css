@@ -7,6 +7,10 @@
   --color-accent: var(--layer-accent);
   --color-on-accent: var(--layer-on-accent);
   --color-line: var(--layer-line);
+  --color-hero-disc: var(--hero-disc);
+  --color-hero-overlay: var(--hero-overlay);
+
+  --ease-strata: cubic-bezier(0.22, 1, 0.36, 1);
 
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
@@ -44,6 +48,8 @@
   --layer-accent: #2f4bff;
   --layer-on-accent: #ffffff;
   --layer-line: #d3ccbc;
+  --hero-disc: #dcd4c2;
+  --hero-overlay: #0e0f0d;
 }
 
 [data-layer='proof'] {
@@ -131,5 +137,22 @@
     font-size: var(--text-mono-label);
     letter-spacing: var(--text-mono-label--letter-spacing);
     text-transform: uppercase;
+  }
+}
+
+/* Initial load states only apply when JS is active and reduced motion is off. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-hero-line] {
+    transform: translateY(108%);
+  }
+
+  .js [data-hero-portrait] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+
+  .js [data-hero-card] {
+    opacity: 0;
+    transform: translateY(24px);
   }
 }

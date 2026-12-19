@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { setLenisInstance } from '../lib/scroll';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -21,6 +22,7 @@ export default function SmoothScroll({ children }) {
         lenis.destroy();
         lenis = null;
       }
+      setLenisInstance(null);
     };
 
     const initLenis = () => {
@@ -32,6 +34,7 @@ export default function SmoothScroll({ children }) {
         syncTouch: false,
       });
 
+      setLenisInstance(lenis);
       lenis.on('scroll', ScrollTrigger.update);
 
       rafCallback = (time) => {
