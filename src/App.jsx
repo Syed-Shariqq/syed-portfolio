@@ -14,15 +14,9 @@ import { scrollToTarget } from './lib/scroll';
 const StyleGuide = lazy(() => import('./components/StyleGuide'));
 
 const skillgateProject = projects.find((project) => project.slug === 'skillgate');
+const costtrackProject = projects.find((project) => project.slug === 'costtrack');
 
 const LOWER_LAYERS = [
-  {
-    layer: 'system',
-    id: 'system',
-    label: 'LAYER 02 · SYSTEM VIEW',
-    nextHref: '#contact',
-    className: 'relative z-20',
-  },
   {
     layer: 'core',
     id: 'contact',
@@ -73,6 +67,15 @@ export default function App() {
                 id="proof"
                 sectionLabel="LAYER 01 · PROOF"
                 className="relative z-20 rounded-t-[28px]"
+              />
+            )}
+            {costtrackProject && (
+              <ProjectSection
+                project={costtrackProject}
+                layer="system"
+                id="system"
+                sectionLabel="LAYER 02 · SYSTEM VIEW"
+                className="relative z-20"
               />
             )}
             {LOWER_LAYERS.map(({ layer, id, label, nextHref, className }) => (
