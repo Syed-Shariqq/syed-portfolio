@@ -19,6 +19,8 @@ const BANNED_PHRASES = [
 const PHONE_PATTERN =
   /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?|\d{2,4}[\s.-])\d{3,4}[\s.-]\d{4}\b|\b\d{10,12}\b/;
 
+const HACKATHON_WIN_PATTERN = /\b(winner|won|first place|award)\b/i;
+
 const HTTP_URL_PATTERN = /\bhttp:\/\/[^\s"'`]+/i;
 
 const errors = [];
@@ -195,6 +197,46 @@ if (!Array.isArray(portfolio.writeups) || portfolio.writeups.length === 0) {
     requireString(writeup, 'teaser', wp);
     if (!Object.hasOwn(writeup, 'body')) {
       errors.push(`Missing key body at ${wp}`);
+    } else if (writeup.body !== null) {
+      if (typeof writeup.body !== 'object' || Array.isArray(writeup.body)) {
+        errors.push(`Expected object or null for ${wp}.body`);
+      } else {
+        for (const field of ['broke', 'found', 'fix']) {
+          if (!isNonEmptyString(writeup.body[field])) {
+            errors.push(`Writeup body missing non-empty "${field}" at ${wp}.body.${field}`);
+          }
+        }
+      }
+    }
+  });
+}
+
+// 5b. Hackathons
+if (!Array.isArray(portfolio.hackathons) || portfolio.hackathons.length === 0) {
+  errors.push('Expected non-empty array: hackathons');
+} else {
+  portfolio.hackathons.forEach((hackathon, index) => {
+    const hp = `hackathons[${index}]`;
+    requireString(hackathon, 'slug', hp);
+    requireString(hackathon, 'name', hp);
+    requireString(hackathon, 'summary', hp);
+    requireStringArray(hackathon.stack, `${hp}.stack`);
+
+    if (!hackathon.links || typeof hackathon.links !== 'object') {
+      errors.push(`Missing links object at ${hp}.links`);
+    } else {
+      checkUrl(hackathon.links.live, `${hp}.links.live`, { allowNull: true });
+      checkUrl(hackathon.links.repo, `${hp}.links.repo`, { allowNull: true });
+    }
+
+    if (hackathon.won !== true && hackathon.won !== false && hackathon.won !== null) {
+      errors.push(`Invalid hackathon.won value at ${hp}.won (must be true, false, or null)`);
+    } else if (hackathon.won !== true) {
+      walkStrings(hackathon, hp, (text, path) => {
+        if (HACKATHON_WIN_PATTERN.test(text)) {
+          errors.push(`Hackathon win claim found while won !== true at ${path}: "${text}"`);
+        }
+      });
     }
   });
 }

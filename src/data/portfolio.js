@@ -231,6 +231,7 @@ export const projects = [
   },
 ];
 
+// Write-up schema: body is either `null` or `{ broke, found, fix }`.
 export const writeups = [
   {
     slug: 'admin-updates-silently-failed',
@@ -263,6 +264,43 @@ export const writeups = [
   },
 ];
 
+export const hackathons = [
+  {
+    slug: 'resqnet',
+    name: 'ResQNet',
+    summary:
+      'Disaster emergency communications system featuring a three-state network engine (ONLINE, DEGRADED, OFFLINE) and AI triage.',
+    stack: ['React', 'Vite', 'Spring Boot', 'PostgreSQL', 'Gemini API'],
+    links: {
+      live: null,
+      repo: null,
+    },
+    won: null,
+  },
+  {
+    slug: 'eduaura',
+    name: 'EduAura',
+    summary: 'College management system built in a 6-hour hackathon.',
+    stack: ['React', 'Supabase', 'Groq'],
+    links: {
+      live: null,
+      repo: null,
+    },
+    won: null,
+  },
+  {
+    slug: 'horizon-university',
+    name: 'Horizon University',
+    summary: 'College website built for a hackathon with a Gold, Navy and Cream design system.',
+    stack: ['React', 'Tailwind CSS'],
+    links: {
+      live: null,
+      repo: null,
+    },
+    won: null,
+  },
+];
+
 export const skills = {
   Languages: ['Java', 'JavaScript', 'SQL', 'Python'],
   Frontend: ['React', 'Vite', 'Tailwind CSS', 'TanStack Query'],
@@ -283,6 +321,7 @@ export const portfolio = {
   links,
   modes,
   projects,
+  hackathons,
   writeups,
   skills,
 };
