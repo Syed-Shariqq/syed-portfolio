@@ -62,7 +62,7 @@ export default function HiddenTerminal({ onClose, onComplete }) {
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="min-h-[36px] cursor-pointer rounded-pill border border-line px-3 text-[10px] uppercase tracking-[0.1em] text-muted hover:border-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-[44px] min-w-[44px] cursor-pointer rounded-pill border border-line px-3 text-[10px] uppercase tracking-[0.1em] text-muted hover:border-fg hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Esc
           </button>

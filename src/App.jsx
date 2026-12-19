@@ -13,20 +13,22 @@ import ContactSection from './components/ContactSection';
 import CursorRing from './components/CursorRing';
 import { links, projects } from './data/portfolio';
 import { useCurrentLayer } from './hooks/useCurrentLayer';
+import { hasPublishedWriteups } from './lib/content';
 import { scrollToTarget } from './lib/scroll';
 
-const StyleGuide = lazy(() => import('./components/StyleGuide'));
+const StyleGuide = import.meta.env.DEV ? lazy(() => import('./components/StyleGuide')) : null;
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const ShortcutsHelp = lazy(() => import('./components/ShortcutsHelp'));
 const HiddenTerminal = lazy(() => import('./components/HiddenTerminal'));
 
 const skillgateProject = projects.find((project) => project.slug === 'skillgate');
 const costtrackProject = projects.find((project) => project.slug === 'costtrack');
+const showHowIThink = hasPublishedWriteups();
 
 const SECRET_PHRASE = 'sudo hire syed';
 
 function isStyleGuideHash() {
-  return typeof window !== 'undefined' && window.location.hash === '#styleguide';
+  return import.meta.env.DEV && typeof window !== 'undefined' && window.location.hash === '#styleguide';
 }
 
 function isEditableTarget(target) {
@@ -153,7 +155,7 @@ export default function App() {
 
   return (
     <SmoothScroll>
-      {showStyleGuide ? (
+      {showStyleGuide && StyleGuide ? (
         <>
           <SkipLink href="#main-content" />
           <Suspense fallback={null}>
@@ -194,7 +196,7 @@ export default function App() {
                 containerClassName="flex flex-col gap-20"
               >
                 <MoreWork />
-                <HowIThink />
+                {showHowIThink && <HowIThink />}
                 <SkillsMap />
               </Layer>
               <ContactSection

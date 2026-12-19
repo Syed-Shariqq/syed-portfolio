@@ -1,6 +1,11 @@
 import { lazy } from 'react';
 
-export const systemViews = {
-  failover: lazy(() => import('./FailoverView')),
-  scraper: lazy(() => import('./ScraperView')),
+export const systemViewLoaders = {
+  failover: () => import('./FailoverView'),
+  scraper: () => import('./ScraperView'),
 };
+
+export function createSystemView(id) {
+  const loader = systemViewLoaders[id];
+  return loader ? lazy(loader) : null;
+}

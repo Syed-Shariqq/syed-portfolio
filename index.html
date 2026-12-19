@@ -4,20 +4,69 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ECE6D9" />
-    <title>Syed Shariq — Portfolio</title>
+    <title>Syed Shariq — Backend Developer Portfolio</title>
     <meta
       name="description"
-      content="Portfolio of Syed Shariq, a second-year Computer Science student in Bengaluru focused on backend system design."
+      content="Second-year CS student in Bengaluru building backend-heavy products. SkillGate and CostTrack are live."
     />
-    <meta property="og:title" content="Syed Shariq — Portfolio" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="Syed Shariq — Backend Developer Portfolio" />
+    <meta
+      property="og:description"
+      content="Second-year CS student in Bengaluru building backend-heavy products. SkillGate and CostTrack are live."
+    />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://syed-portfolio.vercel.app/" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Syed Shariq",
+        "url": "%VITE_SITE_URL%/",
+        "sameAs": [
+          "https://www.linkedin.com/in/syed-shariqq/",
+          "https://github.com/Syed-Shariqq",
+          "https://leetcode.com/u/syedshariq/"
+        ],
+        "address": "Bengaluru, India",
+        "knowsAbout": "__KNOWS_ABOUT__"
+      }
+    </script>
     <script>
       document.documentElement.classList.add('js');
     </script>
   </head>
   <body data-layer="surface">
     <div id="root"></div>
+    <noscript>
+      <main
+        style="
+          max-width: 640px;
+          margin: 0 auto;
+          padding: 48px 24px;
+          font-family: system-ui, sans-serif;
+          line-height: 1.6;
+          color: #0e0f0d;
+        "
+      >
+        <h1 style="margin: 0 0 12px; font-size: 2rem">Syed Shariq</h1>
+        <p style="margin: 0 0 20px">
+          Second-year CS student in Bengaluru building backend-heavy products. SkillGate and
+          CostTrack are live.
+        </p>
+        <ul style="padding-left: 20px; margin: 0">
+          <li><a href="mailto:syedshariq0824@gmail.com">syedshariq0824@gmail.com</a></li>
+          <li><a href="https://www.linkedin.com/in/syed-shariqq/">LinkedIn</a></li>
+          <li><a href="https://github.com/Syed-Shariqq">GitHub</a></li>
+          <li><a href="https://leetcode.com/u/syedshariq/">LeetCode</a></li>
+          <li><a href="https://skill-gate-b.vercel.app/">SkillGate (live)</a></li>
+          <li><a href="https://price-tracker-sooty-xi.vercel.app/">CostTrack (live)</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

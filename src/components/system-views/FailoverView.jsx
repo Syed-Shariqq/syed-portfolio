@@ -1,7 +1,8 @@
 import { lazy, Suspense, useId, useRef, useState } from 'react';
+import ErrorBoundary from '../ErrorBoundary';
 
-const SystemFailover = lazy(() => import('./SystemFailover'));
-const SystemIsolation = lazy(() => import('./SystemIsolation'));
+const loadFailover = () => import('./SystemFailover');
+const loadIsolation = () => import('./SystemIsolation');
 
 const SUB_TABS = [
   { id: 'failover', label: 'Failover' },
@@ -22,8 +23,17 @@ function SubViewSkeleton() {
 
 export default function FailoverView() {
   const [activeTab, setActiveTab] = useState('failover');
+  const [retryKey, setRetryKey] = useState(0);
+  const [FailoverComp, setFailoverComp] = useState(() => lazy(loadFailover));
+  const [IsolationComp, setIsolationComp] = useState(() => lazy(loadIsolation));
   const idPrefix = useId();
   const tabRefs = useRef([]);
+
+  const handleRetry = () => {
+    setFailoverComp(() => lazy(loadFailover));
+    setIsolationComp(() => lazy(loadIsolation));
+    setRetryKey((prev) => prev + 1);
+  };
 
   const handleKeyDown = (event, index) => {
     let nextIndex = null;
@@ -82,9 +92,11 @@ export default function FailoverView() {
         aria-labelledby={`${idPrefix}-tab-${activeTab}`}
         className="w-full"
       >
-        <Suspense fallback={<SubViewSkeleton />}>
-          {activeTab === 'failover' ? <SystemFailover /> : <SystemIsolation />}
-        </Suspense>
+        <ErrorBoundary key={`${activeTab}-${retryKey}`} variant="view" onRetry={handleRetry}>
+          <Suspense fallback={<SubViewSkeleton />}>
+            {activeTab === 'failover' ? <FailoverComp /> : <IsolationComp />}
+          </Suspense>
+        </ErrorBoundary>
       </div>
     </div>
   );

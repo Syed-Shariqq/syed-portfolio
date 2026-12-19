@@ -64,6 +64,10 @@ export function getDefaultView(mode) {
   return resolveMode(mode).projectDefaultView;
 }
 
+export function hasPublishedWriteups(minCount = 2) {
+  return writeups.filter((item) => item.body !== null).length >= minCount;
+}
+
 /**
  * Returns write-up slugs ordered for the active mode, keeping remaining order stable.
  * - engineer: RLS write-up first
