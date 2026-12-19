@@ -79,6 +79,36 @@ export function getWriteupOrder(mode) {
   return [firstSlug, ...allSlugs.filter((slug) => slug !== firstSlug)];
 }
 
+const MORE_WORK_ORDER = {
+  engineer: [
+    'resqnet',
+    'shift-planner',
+    'assignment-reminder',
+    'personal-productivity-backend',
+    'eduaura',
+    'horizon-university',
+  ],
+  intern: [
+    'resqnet',
+    'horizon-university',
+    'eduaura',
+    'shift-planner',
+    'assignment-reminder',
+    'personal-productivity-backend',
+  ],
+};
+
+/**
+ * Returns the 6 More Work slugs ordered for the active mode.
+ * Neutral/null uses the engineer order.
+ */
+export function getMoreWorkOrder(mode) {
+  if (mode === 'intern') {
+    return MORE_WORK_ORDER.intern;
+  }
+  return MORE_WORK_ORDER.engineer;
+}
+
 /**
  * Returns a mode-aware intro line for the requested section.
  */

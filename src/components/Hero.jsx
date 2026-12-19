@@ -395,10 +395,10 @@ export default function Hero() {
           );
         })}
 
-        {/* 3. Portrait (4:5 reserved aspect ratio to prevent CLS) */}
+        {/* 3. Portrait (real cutout proportions, bottom-aligned; headroom sits above fold) */}
         <div
           ref={portraitScrollRef}
-          className="relative z-20 mx-auto flex h-[31svh] w-full max-w-[260px] items-end justify-center md:h-[42svh] md:max-w-[360px] lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[64%] lg:h-[84svh] lg:max-w-none lg:w-auto lg:-translate-x-1/2 will-change-transform"
+          className="relative z-20 mx-auto flex h-[38svh] w-full max-w-[260px] items-end justify-center md:h-[48svh] md:max-w-[360px] lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[64%] lg:h-[108svh] lg:max-w-none lg:w-auto lg:-translate-x-1/2 will-change-transform"
         >
           <div ref={portraitParallaxRef} className="flex h-full items-end will-change-transform">
             <img

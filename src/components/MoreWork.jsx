@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -6,13 +6,98 @@ import TiltCard from './TiltCard';
 import Button from './Button';
 import ScrambleLabel from './ScrambleLabel';
 import { hackathons, projects } from '../data/portfolio';
+import { useMode } from '../context/ModeContext';
+import { getMoreWorkOrder } from '../lib/content';
 import { easeStrata } from '../lib/ease';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const FEATURED_SLUGS = new Set(['skillgate', 'costtrack']);
+
+function buildItemMap() {
+  const map = new Map();
+  for (const project of projects) {
+    if (FEATURED_SLUGS.has(project.slug)) continue;
+    map.set(project.slug, {
+      slug: project.slug,
+      kind: 'project',
+      name: project.name,
+      description: project.tagline,
+      status: project.status === 'live' ? 'Live' : 'Code only',
+      won: null,
+      stack: project.stack,
+      facts: project.facts ?? [],
+      knownLimits: project.knownLimits ?? [],
+      links: project.links ?? { live: null, repo: null },
+    });
+  }
+  for (const hackathon of hackathons) {
+    map.set(hackathon.slug, {
+      slug: hackathon.slug,
+      kind: 'hackathon',
+      name: hackathon.name,
+      description: hackathon.summary,
+      status: 'Built at a hackathon',
+      won: hackathon.won,
+      stack: hackathon.stack,
+      facts: hackathon.facts ?? [],
+      knownLimits: hackathon.knownLimits ?? [],
+      links: hackathon.links ?? { live: null, repo: null },
+    });
+  }
+  return map;
+}
+
+const ITEM_MAP = buildItemMap();
+
 export default function MoreWork() {
+  const { mode } = useMode();
   const sectionRef = useRef(null);
-  const assignmentProject = projects.find((project) => project.slug === 'assignment-reminder');
+  const gridId = useId();
+  const [showAllMobile, setShowAllMobile] = useState(false);
+
+  const [displayedMode, setDisplayedMode] = useState(mode);
+  const [visible, setVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || displayedMode === mode) return undefined;
+
+    const fadeOutTimer = window.setTimeout(() => {
+      setVisible(false);
+    }, 0);
+
+    const swapTimer = window.setTimeout(() => {
+      setDisplayedMode(mode);
+      setVisible(true);
+    }, 100);
+
+    return () => {
+      window.clearTimeout(fadeOutTimer);
+      window.clearTimeout(swapTimer);
+    };
+  }, [mode, displayedMode, reducedMotion]);
+
+  const activeMode = reducedMotion ? mode : displayedMode;
+
+  const orderedItems = useMemo(
+    () =>
+      getMoreWorkOrder(activeMode)
+        .map((slug) => ITEM_MAP.get(slug))
+        .filter(Boolean),
+    [activeMode]
+  );
 
   useGSAP(
     () => {
@@ -38,6 +123,8 @@ export default function MoreWork() {
     { scope: sectionRef }
   );
 
+  const extraCount = Math.max(0, orderedItems.length - 3);
+
   return (
     <section
       ref={sectionRef}
@@ -53,97 +140,125 @@ export default function MoreWork() {
         </h2>
       </div>
 
-      {/* Compact Assignment Reminder card */}
-      {assignmentProject && (
-        <div data-reveal="">
-          <TiltCard className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex flex-col gap-1.5">
-                <h3 className="font-display text-xl font-semibold tracking-tight text-fg md:text-2xl">
-                  {assignmentProject.name}
-                </h3>
-                <p className="type-body text-muted">{assignmentProject.tagline}</p>
-              </div>
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-pill border border-line px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-muted" />
-                {assignmentProject.status === 'live' ? 'Live' : 'Code only'}
-              </span>
+      <div
+        id={gridId}
+        data-reveal=""
+        className={`grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 transition-opacity duration-100 ease-[var(--ease-strata)] ${
+          reducedMotion || visible ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {orderedItems.map((item, index) => {
+          const hideOnMobile = index >= 3 && !showAllMobile;
+          const hasLinks = Boolean(item.links.live || item.links.repo);
+
+          return (
+            <div key={item.slug} className={hideOnMobile ? 'hidden md:flex' : 'flex'}>
+              <TiltCard className="flex h-full w-full flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-pill border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                    {item.kind === 'project' && (
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          item.status === 'Live' ? 'bg-fg' : 'bg-muted'
+                        }`}
+                      />
+                    )}
+                    {item.status}
+                  </span>
+                  {item.kind === 'hackathon' && item.won === true && (
+                    <span className="inline-flex items-center rounded-pill border border-fg px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-fg">
+                      Won
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <h3 className="font-display text-lg font-semibold tracking-tight text-fg">
+                    {item.name}
+                  </h3>
+                  <p className="text-[0.9375rem] leading-relaxed text-muted">{item.description}</p>
+                </div>
+
+                <ul aria-label={`${item.name} stack`} className="flex flex-wrap gap-1.5">
+                  {item.stack.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded-pill border border-line px-2.5 py-1 font-mono text-[10px] leading-snug text-muted"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+
+                {item.facts.length > 0 && (
+                  <ul className="flex flex-col gap-2 text-[0.875rem] leading-relaxed text-fg">
+                    {item.facts.slice(0, 3).map((fact) => (
+                      <li key={fact} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-[0.58em] h-1 w-1 shrink-0 rounded-full bg-muted"
+                        />
+                        <span>{fact}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {item.knownLimits.length > 0 && (
+                  <div className="flex flex-col gap-1 pt-1">
+                    {item.knownLimits.map((limit) => (
+                      <p key={limit} className="font-mono text-[11px] leading-relaxed text-muted">
+                        Known limit: {limit}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                {hasLinks && (
+                  <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+                    {item.links.live && (
+                      <Button
+                        variant="ghost"
+                        href={item.links.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 text-xs"
+                      >
+                        Live site
+                      </Button>
+                    )}
+                    {item.links.repo && (
+                      <Button
+                        variant="ghost"
+                        href={item.links.repo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-4 text-xs"
+                      >
+                        Source on GitHub
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </TiltCard>
             </div>
+          );
+        })}
+      </div>
 
-            <ul aria-label="Technology stack" className="flex flex-wrap gap-2">
-              {assignmentProject.stack.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-pill border border-line px-3 py-1 font-mono text-[11px] leading-snug text-muted"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <ul className="flex flex-col gap-2 text-[0.9375rem] leading-relaxed text-fg">
-              {assignmentProject.facts.slice(0, 3).map((fact) => (
-                <li key={fact} className="flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-[0.58em] h-1 w-1 shrink-0 rounded-full bg-muted"
-                  />
-                  <span>{fact}</span>
-                </li>
-              ))}
-            </ul>
-
-            {assignmentProject.links?.repo && (
-              <div className="pt-1">
-                <Button
-                  variant="ghost"
-                  href={assignmentProject.links.repo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Source on GitHub
-                </Button>
-              </div>
-            )}
-          </TiltCard>
+      {extraCount > 0 && (
+        <div className="flex justify-center md:hidden">
+          <Button
+            variant="ghost"
+            aria-expanded={showAllMobile}
+            aria-controls={gridId}
+            onClick={() => setShowAllMobile((prev) => !prev)}
+          >
+            {showAllMobile ? 'Show fewer' : `Show ${extraCount} more`}
+          </Button>
         </div>
       )}
-
-      {/* Hackathon cards: 1 col mobile, 3 cols desktop */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {hackathons.map((item) => (
-          <div key={item.slug} data-reveal="" className="flex">
-            <TiltCard className="flex h-full w-full flex-col gap-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="type-mono text-[10px] text-muted">Built at a hackathon</span>
-                {item.won === true && (
-                  <span className="inline-flex items-center rounded-pill border border-fg px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-fg">
-                    Won
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <h3 className="font-display text-lg font-semibold tracking-tight text-fg">
-                  {item.name}
-                </h3>
-                <p className="text-[0.9375rem] leading-relaxed text-muted">{item.summary}</p>
-              </div>
-
-              <ul aria-label={`${item.name} stack`} className="mt-auto flex flex-wrap gap-1.5 pt-2">
-                {item.stack.map((tech) => (
-                  <li
-                    key={tech}
-                    className="rounded-pill border border-line px-2.5 py-1 font-mono text-[10px] leading-snug text-muted"
-                  >
-                    {tech}
-                  </li>
-                ))}
-              </ul>
-            </TiltCard>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
