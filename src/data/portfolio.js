@@ -148,7 +148,14 @@ export const projects = [
     },
     knownLimits: [],
     systemView: 'failover',
-    screenshots: ['skillgate-dashboard', 'skillgate-result', 'skillgate-assessment'],
+    screenshots: [
+      'skillgate-dashboard',
+      'skillgate-candidate-profile',
+      'skillgate-assessment-mcq',
+      'skillgate-result',
+      'skillgate-roadmap',
+      'skillgate-landing',
+    ],
   },
   {
     slug: 'costtrack',

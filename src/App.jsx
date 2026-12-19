@@ -6,19 +6,16 @@ import SmoothScroll from './components/SmoothScroll';
 import TopBar from './components/TopBar';
 import DepthGauge from './components/DepthGauge';
 import Hero from './components/Hero';
+import ProjectSection from './components/ProjectSection';
+import { projects } from './data/portfolio';
 import { useCurrentLayer } from './hooks/useCurrentLayer';
 import { scrollToTarget } from './lib/scroll';
 
 const StyleGuide = lazy(() => import('./components/StyleGuide'));
 
+const skillgateProject = projects.find((project) => project.slug === 'skillgate');
+
 const LOWER_LAYERS = [
-  {
-    layer: 'proof',
-    id: 'proof',
-    label: 'LAYER 01 · PROOF',
-    nextHref: '#system',
-    className: 'relative z-20 rounded-t-[28px]',
-  },
   {
     layer: 'system',
     id: 'system',
@@ -69,6 +66,15 @@ export default function App() {
           <DepthGauge currentLayer={currentLayer} />
           <main id="main-content" tabIndex={-1} className="outline-none">
             <Hero />
+            {skillgateProject && (
+              <ProjectSection
+                project={skillgateProject}
+                layer="proof"
+                id="proof"
+                sectionLabel="LAYER 01 · PROOF"
+                className="relative z-20 rounded-t-[28px]"
+              />
+            )}
             {LOWER_LAYERS.map(({ layer, id, label, nextHref, className }) => (
               <Layer
                 key={layer}

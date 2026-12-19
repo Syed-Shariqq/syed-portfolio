@@ -138,6 +138,15 @@
     letter-spacing: var(--text-mono-label--letter-spacing);
     text-transform: uppercase;
   }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Initial load states only apply when JS is active and reduced motion is off. */
@@ -152,6 +161,11 @@
   }
 
   .js [data-hero-card] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .js [data-reveal] {
     opacity: 0;
     transform: translateY(24px);
   }
