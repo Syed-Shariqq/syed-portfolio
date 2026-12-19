@@ -1,11 +1,14 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Button from './Button';
 import AudienceSelector from './AudienceSelector';
 import HeroCard from './HeroCard';
+import StatStrip from './StatStrip';
 import { portrait, projectCards } from '../data/assets';
+import { useMode } from '../context/ModeContext';
+import { getCtaLabel, getHeroSubline, getStats } from '../lib/content';
 import { scrollToTarget } from '../lib/scroll';
 import { easeStrata } from '../lib/ease';
 
@@ -18,7 +21,7 @@ const CARD_LAYOUTS = [
   {
     id: 'skillgate-dashboard',
     depth: 'back',
-    position: 'hidden md:block top-[14%] left-[4%] lg:left-[6%] w-[18vw] max-w-[240px] z-10',
+    position: 'hidden md:block top-[11%] left-[4%] lg:left-[6%] w-[18vw] max-w-[240px] z-10',
     floatDuration: 7.6,
     floatDelay: 0.2,
     scrollEnd: { y: 78, scale: 0.96 },
@@ -62,6 +65,19 @@ const CARD_LAYOUTS = [
 ];
 
 export default function Hero() {
+  const { mode } = useMode();
+  const targetSubline = getHeroSubline(mode);
+  const ctaLabel = getCtaLabel(mode);
+  const stats = getStats(mode);
+
+  const [displayedSubline, setDisplayedSubline] = useState(targetSubline);
+  const [sublineVisible, setSublineVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
   const heroRef = useRef(null);
   const discParallaxRef = useRef(null);
   const portraitScrollRef = useRef(null);
@@ -72,6 +88,33 @@ export default function Hero() {
   const cardScrollRefs = useRef([]);
   const cardParallaxRefs = useRef([]);
   const cardFloatRefs = useRef([]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || displayedSubline === targetSubline) return undefined;
+
+    const fadeOutTimer = window.setTimeout(() => {
+      setSublineVisible(false);
+    }, 0);
+
+    const swapTimer = window.setTimeout(() => {
+      setDisplayedSubline(targetSubline);
+      setSublineVisible(true);
+    }, 100);
+
+    return () => {
+      window.clearTimeout(fadeOutTimer);
+      window.clearTimeout(swapTimer);
+    };
+  }, [targetSubline, displayedSubline, reducedMotion]);
+
+  const activeSubline = reducedMotion ? targetSubline : displayedSubline;
 
   useGSAP(
     () => {
@@ -373,7 +416,7 @@ export default function Hero() {
         {/* 5. Text block */}
         <div
           ref={textScrollRef}
-          className="relative z-40 mt-6 flex flex-col items-start gap-5 md:absolute md:bottom-12 md:left-gutter-lg md:mt-0 md:max-w-[46%] lg:bottom-16 will-change-transform"
+          className="relative z-40 mt-6 flex flex-col items-start gap-4 md:absolute md:bottom-8 md:left-gutter-lg md:mt-0 md:max-w-[46%] lg:bottom-10 will-change-transform"
         >
           <h1 className="type-hero font-display font-semibold text-fg">
             <span className="block overflow-hidden pb-[0.06em]">
@@ -388,16 +431,23 @@ export default function Hero() {
             </span>
           </h1>
 
-          <p className="type-body text-muted">
-            Second-year CS student in Bengaluru. I build backend-heavy products and ship them:
-            SkillGate and CostTrack are live.
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className={`type-body min-h-[3.3em] text-muted transition-opacity duration-100 ease-[var(--ease-strata)] ${
+              reducedMotion || sublineVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {activeSubline}
           </p>
 
           <AudienceSelector />
 
-          <Button variant="primary" href="#proof" onClick={handleSeeWork} className="mt-1">
-            See the work
+          <Button variant="primary" href="#proof" onClick={handleSeeWork} className="mt-0.5">
+            {ctaLabel}
           </Button>
+
+          <StatStrip stats={stats} />
         </div>
       </div>
 
