@@ -16,56 +16,141 @@ gsap.registerPlugin(ScrollTrigger);
 
 const CARDS_BY_ID = Object.fromEntries(projectCards.map((card) => [card.id, card]));
 
-const CARD_LAYOUTS = [
-  // Back cards (smaller, behind portrait, desktop only)
+// Explicit card placement configs: { id, x (left %), y (top %), depth, rotate (deg), size (width %) }
+// Portrait & disc share center x = 67% on desktop (lg+). Max 4 desktop cards:
+// - White CostTrack cards on the LEFT of the portrait
+// - Dark SkillGate cards on the RIGHT of the portrait
+const DESKTOP_CARD_CONFIG = [
+  {
+    id: 'costtrack-analytics',
+    x: 41,
+    y: 11,
+    depth: 'back',
+    rotate: -3,
+    size: 19.5,
+    floatDuration: 8.8,
+    floatDelay: 1.1,
+    scrollEnd: { y: 92, scale: 0.95 },
+  },
   {
     id: 'skillgate-dashboard',
+    x: 74,
+    y: 13,
     depth: 'back',
-    position: 'hidden lg:block top-[10%] left-[4%] w-[16vw] max-w-[215px] z-10',
+    rotate: 2.5,
+    size: 21.5,
     floatDuration: 7.6,
     floatDelay: 0.2,
     scrollEnd: { y: 78, scale: 0.96 },
   },
   {
-    id: 'costtrack-analytics',
-    depth: 'back',
-    position: 'hidden lg:block top-[13%] right-[9%] xl:right-[10%] w-[17vw] max-w-[235px] z-10',
-    floatDuration: 8.8,
-    floatDelay: 1.1,
-    scrollEnd: { y: 92, scale: 0.95 },
-  },
-  // Front cards (larger, overlapping portrait edges; 2 peek on mobile/tablet)
-  {
-    id: 'skillgate-result',
-    depth: 'front',
-    position:
-      'top-[11svh] -left-[10vw] w-[36vw] max-w-[190px] md:top-[14svh] md:left-[2vw] md:w-[24vw] md:max-w-[210px] lg:top-[24%] lg:left-auto lg:right-[14%] xl:right-[13%] lg:w-[15vw] lg:max-w-[215px] z-30',
-    floatDuration: 6.4,
-    floatDelay: 0.3,
-    scrollEnd: { x: 115, y: -44, scale: 1.14, opacity: 0 },
-    mobileScrollEnd: { x: -90, y: -36, scale: 1.12, opacity: 0 },
-  },
-  {
     id: 'costtrack-landing',
+    x: 37,
+    y: 62,
     depth: 'front',
-    position:
-      'top-[18svh] -right-[10vw] w-[38vw] max-w-[205px] md:top-[22svh] md:right-[2vw] md:w-[26vw] md:max-w-[225px] lg:top-[44%] lg:right-[5%] xl:right-[6%] lg:w-[19vw] lg:max-w-[265px] z-30',
+    rotate: -2,
+    size: 14.8,
     floatDuration: 7.1,
     floatDelay: 1.7,
-    scrollEnd: { x: 155, y: -56, scale: 1.18, opacity: 0 },
+    scrollEnd: { x: -56, y: -44, scale: 1.12, opacity: 0 },
   },
   {
-    id: 'skillgate-assessment',
+    id: 'skillgate-result',
+    x: 82.2,
+    y: 48,
     depth: 'front',
-    position: 'hidden lg:block bottom-[7%] right-[11%] xl:right-[12%] w-[18vw] max-w-[245px] z-30',
-    floatDuration: 8.2,
-    floatDelay: 0.9,
-    scrollEnd: { x: 120, y: -76, scale: 1.16, opacity: 0 },
+    rotate: 2,
+    size: 14.8,
+    floatDuration: 6.4,
+    floatDelay: 0.3,
+    scrollEnd: { x: 96, y: -48, scale: 1.14, opacity: 0 },
   },
 ];
 
+const TABLET_CARD_CONFIG = [
+  {
+    id: 'costtrack-landing',
+    x: 2,
+    y: 17,
+    depth: 'front',
+    rotate: -3.5,
+    size: 26,
+    floatDuration: 7.1,
+    floatDelay: 1.7,
+    scrollEnd: { x: -90, y: -36, scale: 1.12, opacity: 0 },
+  },
+  {
+    id: 'skillgate-result',
+    x: 74,
+    y: 16,
+    depth: 'front',
+    rotate: 3.5,
+    size: 22,
+    floatDuration: 6.4,
+    floatDelay: 0.3,
+    scrollEnd: { x: 90, y: -36, scale: 1.12, opacity: 0 },
+  },
+];
+
+const MOBILE_CARD_CONFIG = [
+  {
+    id: 'costtrack-landing',
+    x: 1,
+    y: 16,
+    depth: 'front',
+    rotate: -4,
+    size: 25,
+    floatDuration: 7.1,
+    floatDelay: 1.7,
+    scrollEnd: { x: -90, y: -36, scale: 1.12, opacity: 0 },
+  },
+  {
+    id: 'skillgate-result',
+    x: 74,
+    y: 15,
+    depth: 'front',
+    rotate: 4,
+    size: 23,
+    floatDuration: 6.4,
+    floatDelay: 0.3,
+    scrollEnd: { x: 90, y: -36, scale: 1.12, opacity: 0 },
+  },
+];
+
+function useHeroBreakpoint() {
+  const getBp = () => {
+    if (typeof window === 'undefined') return 'desktop';
+    if (window.matchMedia('(min-width: 1024px)').matches) return 'desktop';
+    if (window.matchMedia('(min-width: 768px)').matches) return 'tablet';
+    return 'mobile';
+  };
+  const [bp, setBp] = useState(getBp);
+
+  useEffect(() => {
+    const mqLg = window.matchMedia('(min-width: 1024px)');
+    const mqMd = window.matchMedia('(min-width: 768px)');
+    const sync = () => setBp(getBp());
+    mqLg.addEventListener('change', sync);
+    mqMd.addEventListener('change', sync);
+    return () => {
+      mqLg.removeEventListener('change', sync);
+      mqMd.removeEventListener('change', sync);
+    };
+  }, []);
+
+  return bp;
+}
+
 export default function Hero() {
   const { mode } = useMode();
+  const breakpoint = useHeroBreakpoint();
+  const isDesktopLayout = breakpoint === 'desktop';
+  const activeCards =
+    breakpoint === 'desktop'
+      ? DESKTOP_CARD_CONFIG
+      : breakpoint === 'tablet'
+        ? TABLET_CARD_CONFIG
+        : MOBILE_CARD_CONFIG;
   const targetSubline = getHeroSubline(mode);
   const ctaLabel = getCtaLabel(mode);
   const stats = getStats(mode);
@@ -153,7 +238,7 @@ export default function Hero() {
         };
 
         const startFloats = () => {
-          CARD_LAYOUTS.forEach((layout, index) => {
+          activeCards.forEach((layout, index) => {
             const el = cardFloatRefs.current[index];
             if (!el) return;
             const tween = gsap.to(el, {
@@ -180,7 +265,6 @@ export default function Hero() {
 
         // Scroll descent scrub anchored to #proof sliding over the sticky hero
         const proofEl = document.getElementById('proof');
-        const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
         if (proofEl) {
           const descentTl = gsap.timeline({
             scrollTrigger: {
@@ -199,15 +283,13 @@ export default function Hero() {
             },
           });
 
-          CARD_LAYOUTS.forEach((layout, index) => {
+          activeCards.forEach((layout, index) => {
             const scrollEl = cardScrollRefs.current[index];
             if (!scrollEl) return;
-            const target =
-              !isDesktop && layout.mobileScrollEnd ? layout.mobileScrollEnd : layout.scrollEnd;
             descentTl.to(
               scrollEl,
               {
-                ...target,
+                ...layout.scrollEnd,
                 ease: 'none',
               },
               0
@@ -282,9 +364,10 @@ export default function Hero() {
           addXY(discParallaxRef.current, 8);
           addXY(portraitParallaxRef.current, 10);
 
-          const cardSetters = CARD_LAYOUTS.map((layout, index) => {
+          const cardSetters = activeCards.map((layout, index) => {
             const el = cardParallaxRefs.current[index];
             if (!el) return null;
+            gsap.set(el, { rotation: layout.rotate });
             const maxOffset = layout.depth === 'front' ? 32 : 18;
             return {
               maxOffset,
@@ -346,7 +429,7 @@ export default function Hero() {
 
       return () => mm.revert();
     },
-    { scope: heroRef }
+    { scope: heroRef, dependencies: [breakpoint] }
   );
 
   const handleSeeWork = (event) => {
@@ -365,23 +448,32 @@ export default function Hero() {
         className="relative mx-auto flex min-h-[100svh] w-full max-w-container flex-col justify-between px-gutter pb-5 pt-[72px] md:pb-8 lg:block lg:px-gutter-lg lg:pb-0 lg:pt-0"
         style={{ perspective: '1200px' }}
       >
-        {/* 1. Sand disc (neutral, cropped at bottom) */}
+        {/* 1. Sand disc (neutral, cropped at bottom; center x locked to portrait = 67% on lg+) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[9svh] left-1/2 z-0 h-[36svh] w-[36svh] -translate-x-1/2 md:top-[10svh] md:h-[44svh] md:w-[44svh] lg:top-auto lg:-bottom-[18vh] lg:left-[64%] lg:h-[min(58vw,780px)] lg:w-[min(58vw,780px)]"
+          className="pointer-events-none absolute top-[9svh] left-1/2 z-0 h-[35svh] w-[35svh] -translate-x-1/2 md:top-[10svh] md:h-[44svh] md:w-[44svh] lg:top-auto lg:-bottom-[18vh] lg:left-[67%] lg:h-[min(54vw,740px)] lg:w-[min(54vw,740px)]"
         >
           <div ref={discParallaxRef} className="h-full w-full rounded-full bg-hero-disc" />
         </div>
 
-        {/* 2 & 4. Back and front floating project cards */}
-        {CARD_LAYOUTS.map((layout, index) => {
+        {/* 2 & 4. Back and front floating project cards from explicit config */}
+        {activeCards.map((layout, index) => {
           const card = CARDS_BY_ID[layout.id];
           if (!card) return null;
           return (
             <HeroCard
               key={card.id}
               card={card}
-              className={`pointer-events-none absolute ${layout.position}`}
+              rotate={layout.rotate}
+              className={`pointer-events-none absolute ${
+                layout.depth === 'front' ? 'z-30' : 'z-10'
+              }`}
+              style={{
+                left: `${layout.x}%`,
+                top: `${layout.y}%`,
+                width: `${layout.size}%`,
+                maxWidth: isDesktopLayout ? '300px' : '220px',
+              }}
               scrollRef={(el) => {
                 cardScrollRefs.current[index] = el;
               }}
@@ -395,30 +487,35 @@ export default function Hero() {
           );
         })}
 
-        {/* 3. Portrait (real cutout proportions, bottom-aligned; headroom sits above fold) */}
-        <div
-          ref={portraitScrollRef}
-          className="relative z-20 mx-auto flex h-[38svh] w-full max-w-[260px] items-end justify-center md:h-[48svh] md:max-w-[360px] lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[64%] lg:h-[108svh] lg:max-w-none lg:w-auto lg:-translate-x-1/2 will-change-transform"
-        >
-          <div ref={portraitParallaxRef} className="flex h-full items-end will-change-transform">
-            <img
-              data-hero-portrait=""
-              src={portrait.src}
-              alt={portrait.alt}
-              width={portrait.w}
-              height={portrait.h}
-              fetchPriority="high"
-              decoding="async"
-              className="block h-full w-auto max-w-full object-contain object-bottom will-change-transform"
-            />
+        {/* 3. Portrait (outer wrapper owns centering so GSAP never drifts center x from disc) */}
+        <div className="relative z-20 mx-auto flex h-[35svh] w-full max-w-[260px] items-end justify-center md:h-[48svh] md:max-w-[360px] lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[67%] lg:h-[104svh] lg:max-w-none lg:w-auto lg:-translate-x-1/2">
+          <div ref={portraitScrollRef} className="flex h-full items-end will-change-transform">
+            <div ref={portraitParallaxRef} className="flex h-full items-end will-change-transform">
+              <img
+                data-hero-portrait=""
+                src={portrait.src}
+                alt={portrait.alt}
+                width={portrait.w}
+                height={portrait.h}
+                fetchPriority="high"
+                decoding="async"
+                className="block h-full w-auto max-w-full object-contain object-bottom will-change-transform"
+              />
+            </div>
           </div>
         </div>
 
         {/* 5. Text block — constrained strictly left of portrait on lg+ */}
         <div
           ref={textScrollRef}
-          className="relative z-40 mt-3 flex w-full flex-col items-start gap-2.5 md:mt-5 md:gap-4 lg:absolute lg:bottom-8 lg:left-gutter-lg lg:mt-0 lg:max-w-[490px] xl:bottom-10 xl:max-w-[520px] will-change-transform"
+          className="relative z-40 mt-2 flex w-full flex-col items-start gap-2.5 md:mt-5 md:gap-4 lg:absolute lg:bottom-8 lg:left-gutter-lg lg:mt-0 lg:max-w-[490px] xl:bottom-10 xl:max-w-[520px] will-change-transform"
         >
+          <p className="overflow-hidden font-mono text-[0.8125rem] uppercase leading-tight tracking-[0.12em] text-fg">
+            <span data-hero-line="" className="block will-change-transform">
+              HI, I&apos;M SYED SHARIQ
+            </span>
+          </p>
+
           <h1 tabIndex={-1} className="type-hero font-display font-semibold text-fg outline-none">
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-hero-line="" className="block whitespace-nowrap will-change-transform">

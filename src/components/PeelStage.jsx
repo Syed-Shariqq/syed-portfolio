@@ -17,7 +17,14 @@ function SystemSkeleton() {
   );
 }
 
-export default function PeelStage({ activeView, slides, projectName, systemViewId, idPrefix }) {
+export default function PeelStage({
+  activeView,
+  slides,
+  projectName,
+  systemViewId,
+  idPrefix,
+  onLightboxChange,
+}) {
   const productPanelRef = useRef(null);
   const systemPanelRef = useRef(null);
   const timelineRef = useRef(null);
@@ -159,9 +166,9 @@ export default function PeelStage({ activeView, slides, projectName, systemViewI
         aria-labelledby={`${idPrefix}-tab-product`}
         aria-hidden={!isProductActive}
         inert={!isProductActive}
-        className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer will-change-[transform,clip-path,opacity]"
+        className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer"
       >
-        <Gallery slides={slides} projectName={projectName} />
+        <Gallery slides={slides} projectName={projectName} onLightboxChange={onLightboxChange} />
       </div>
 
       {SystemComponent && (
@@ -172,7 +179,7 @@ export default function PeelStage({ activeView, slides, projectName, systemViewI
           aria-labelledby={`${idPrefix}-tab-system`}
           aria-hidden={!isSystemActive}
           inert={!isSystemActive}
-          className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer will-change-[transform,clip-path,opacity]"
+          className="col-start-1 row-start-1 min-h-[320px] w-full min-w-0 bg-layer"
         >
           {systemMounted ? (
             <Suspense fallback={<SystemSkeleton />}>

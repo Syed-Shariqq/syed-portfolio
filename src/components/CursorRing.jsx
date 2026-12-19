@@ -26,6 +26,7 @@ export default function CursorRing({ currentLayer = 'surface' }) {
       if (window.getSelection()?.toString().trim().length > 0) return 'hidden';
       if (target.closest('input, textarea, select, [contenteditable="true"]')) return 'hidden';
       if (target.closest('[data-cursor="peel"]')) return 'peel';
+      if (target.closest('[data-cursor="zoom"]')) return 'zoom';
       if (target.closest('[data-cursor="drag"]')) return 'drag';
       if (target.closest('a, button, summary, [role="button"], [role="tab"], [role="radio"]')) {
         return 'link';
@@ -60,8 +61,9 @@ export default function CursorRing({ currentLayer = 'surface' }) {
 
   if (!enabled) return null;
 
-  const isExpanded = mode === 'link' || mode === 'drag' || mode === 'peel';
-  const label = mode === 'drag' ? 'Drag' : mode === 'peel' ? 'Peel' : null;
+  const isExpanded = mode === 'link' || mode === 'drag' || mode === 'peel' || mode === 'zoom';
+  const label =
+    mode === 'zoom' ? 'Zoom' : mode === 'drag' ? 'Drag' : mode === 'peel' ? 'Peel' : null;
 
   return (
     <div

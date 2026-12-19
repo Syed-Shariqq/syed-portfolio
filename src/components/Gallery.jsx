@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
-export default function Gallery({ slides = [], projectName = 'Project' }) {
+const Lightbox = lazy(() => import('./Lightbox'));
+
+export default function Gallery({ slides = [], projectName = 'Project', onLightboxChange }) {
   const trackRef = useRef(null);
   const slideRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -38,6 +41,16 @@ export default function Gallery({ slides = [], projectName = 'Project' }) {
 
     return () => observer.disconnect();
   }, [slides.length]);
+
+  const openLightbox = (index) => {
+    setLightboxIndex(index);
+    onLightboxChange?.(true);
+  };
+
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+    onLightboxChange?.(false);
+  };
 
   const scrollToSlide = (index) => {
     const clamped = Math.max(0, Math.min(slides.length - 1, index));
@@ -102,16 +115,25 @@ export default function Gallery({ slides = [], projectName = 'Project' }) {
             aria-label={`Screenshot ${index + 1} of ${slides.length}: ${slide.caption}`}
             className="flex w-full shrink-0 snap-center flex-col gap-3"
           >
-            <div className="flex w-full flex-col overflow-hidden rounded-card border border-line bg-layer">
+            <div
+              style={{ boxShadow: 'var(--card-shadow)' }}
+              className="flex w-full flex-col overflow-hidden rounded-card border border-card-edge bg-card-chrome"
+            >
               <div
                 aria-hidden="true"
-                className="flex h-6 shrink-0 items-center gap-1.5 border-b border-line px-3"
+                className="flex h-[22px] shrink-0 items-center gap-1.5 bg-card-chrome px-3"
               >
-                <span className="h-2 w-2 rounded-full bg-line" />
-                <span className="h-2 w-2 rounded-full bg-line" />
-                <span className="h-2 w-2 rounded-full bg-line" />
+                <span className="h-1.5 w-1.5 rounded-full bg-card-chrome-dot" />
+                <span className="h-1.5 w-1.5 rounded-full bg-card-chrome-dot" />
+                <span className="h-1.5 w-1.5 rounded-full bg-card-chrome-dot" />
               </div>
-              <div className="relative aspect-[16/10] w-full overflow-hidden">
+              <button
+                type="button"
+                aria-label={`Enlarge screenshot: ${slide.caption}`}
+                data-cursor="zoom"
+                onClick={() => openLightbox(index)}
+                className="relative flex aspect-[16/10] w-full cursor-zoom-in items-center justify-center overflow-hidden bg-card-chrome p-2 sm:p-3 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+              >
                 <img
                   src={slide.src}
                   alt={slide.caption}
@@ -119,9 +141,9 @@ export default function Gallery({ slides = [], projectName = 'Project' }) {
                   height={slide.h}
                   loading="lazy"
                   decoding="async"
-                  className="block h-full w-full object-cover"
+                  className="block max-h-full max-w-full rounded-[10px] border border-line object-contain object-center"
                 />
-              </div>
+              </button>
             </div>
             <figcaption className="flex items-center justify-between gap-4 px-0.5">
               <span className="type-mono text-muted">{slide.caption}</span>
@@ -155,6 +177,12 @@ export default function Gallery({ slides = [], projectName = 'Project' }) {
             );
           })}
         </div>
+      )}
+
+      {lightboxIndex !== null && (
+        <Suspense fallback={null}>
+          <Lightbox slides={slides} initialIndex={lightboxIndex} onClose={closeLightbox} />
+        </Suspense>
       )}
     </div>
   );
