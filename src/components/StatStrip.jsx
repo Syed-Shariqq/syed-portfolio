@@ -92,19 +92,19 @@ export default function StatStrip({ stats = [] }) {
   return (
     <dl
       ref={stripRef}
-      className="grid w-full grid-cols-2 gap-x-5 gap-y-4 border-t border-line pt-4 sm:grid-cols-4"
+      className="grid w-full grid-cols-2 gap-x-5 gap-y-2.5 border-t border-line pt-3 md:grid-cols-4 lg:grid-cols-2 lg:max-w-[460px] lg:gap-x-6 lg:gap-y-3"
     >
       {verifiedStats.map((stat, index) => (
-        <div key={stat.id} className="flex flex-col gap-1">
+        <div key={stat.id} className="flex flex-col gap-0.5">
           <dd
             ref={(el) => {
               valueRefs.current[index] = el;
             }}
-            className="font-display text-xl font-semibold leading-tight tracking-tight text-fg tabular-nums md:text-2xl"
+            className="font-display text-lg font-semibold leading-tight tracking-tight text-fg tabular-nums opacity-100 md:text-2xl"
           >
             {stat.value}
           </dd>
-          <dt className="type-mono text-[10px] leading-snug text-muted md:text-[11px]">
+          <dt className="type-mono text-[10px] leading-snug text-muted opacity-100 md:text-[11px]">
             {stat.label}
           </dt>
         </div>
