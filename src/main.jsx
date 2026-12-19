@@ -6,10 +6,13 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import 'lenis/dist/lenis.css';
 import './index.css';
+import ModeProvider from './components/ModeProvider';
 import App from './App';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <ModeProvider>
+      <App />
+    </ModeProvider>
   </StrictMode>
 );

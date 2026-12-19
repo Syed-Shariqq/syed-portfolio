@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" fill="none">
+  <rect width="1600" height="1000" fill="#E4DCCB" />
+  <rect x="64" y="64" width="1472" height="872" rx="20" stroke="#C8C0AE" stroke-width="2" />
+  <rect x="112" y="132" width="380" height="26" rx="10" fill="#CFC7B5" />
+  <rect x="112" y="210" width="140" height="320" rx="10" fill="#D6CEBA" />
+  <rect x="292" y="290" width="140" height="240" rx="10" fill="#CFC7B5" />
+  <rect x="472" y="170" width="140" height="360" rx="10" fill="#D6CEBA" />
+  <rect x="652" y="240" width="140" height="290" rx="10" fill="#CFC7B5" />
+  <rect x="832" y="190" width="140" height="340" rx="10" fill="#D6CEBA" />
+  <rect x="1012" y="260" width="140" height="270" rx="10" fill="#CFC7B5" />
+  <rect x="1192" y="150" width="140" height="380" rx="10" fill="#D6CEBA" />
+  <rect x="112" y="576" width="1376" height="288" rx="14" fill="#D8CFBC" />
+  <text
+    x="800"
+    y="736"
+    text-anchor="middle"
+    fill="#5C584F"
+    font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="44"
+    letter-spacing="4"
+  >
+    costtrack-analytics
+  </text>
+</svg>

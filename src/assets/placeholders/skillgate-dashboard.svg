@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" fill="none">
+  <rect width="1600" height="1000" fill="#E3DBCA" />
+  <rect x="64" y="64" width="1472" height="872" rx="20" stroke="#C8C0AE" stroke-width="2" />
+  <rect x="112" y="128" width="320" height="24" rx="12" fill="#CFC7B5" />
+  <rect x="112" y="196" width="430" height="190" rx="14" fill="#DCD4C2" />
+  <rect x="574" y="196" width="430" height="190" rx="14" fill="#DCD4C2" />
+  <rect x="1036" y="196" width="452" height="190" rx="14" fill="#DCD4C2" />
+  <rect x="112" y="424" width="1376" height="440" rx="14" fill="#D8CFBC" />
+  <text
+    x="800"
+    y="658"
+    text-anchor="middle"
+    fill="#5C584F"
+    font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+    font-size="44"
+    letter-spacing="4"
+  >
+    skillgate-dashboard
+  </text>
+</svg>

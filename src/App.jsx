@@ -3,14 +3,36 @@ import Layer from './components/Layer';
 import Button from './components/Button';
 import SkipLink from './components/SkipLink';
 import SmoothScroll from './components/SmoothScroll';
+import TopBar from './components/TopBar';
+import DepthGauge from './components/DepthGauge';
+import Hero from './components/Hero';
+import { useCurrentLayer } from './hooks/useCurrentLayer';
+import { scrollToTarget } from './lib/scroll';
 
 const StyleGuide = lazy(() => import('./components/StyleGuide'));
 
-const SHELL_LAYERS = [
-  { layer: 'surface', id: 'top', label: 'SURFACE', nextHref: '#proof' },
-  { layer: 'proof', id: 'proof', label: 'LAYER 01 · PROOF', nextHref: '#system' },
-  { layer: 'system', id: 'system', label: 'LAYER 02 · SYSTEM VIEW', nextHref: '#contact' },
-  { layer: 'core', id: 'contact', label: 'CORE · CONTACT', nextHref: '#top' },
+const LOWER_LAYERS = [
+  {
+    layer: 'proof',
+    id: 'proof',
+    label: 'LAYER 01 · PROOF',
+    nextHref: '#system',
+    className: 'relative z-20 rounded-t-[28px]',
+  },
+  {
+    layer: 'system',
+    id: 'system',
+    label: 'LAYER 02 · SYSTEM VIEW',
+    nextHref: '#contact',
+    className: 'relative z-20',
+  },
+  {
+    layer: 'core',
+    id: 'contact',
+    label: 'CORE · CONTACT',
+    nextHref: '#top',
+    className: 'relative z-20',
+  },
 ];
 
 function isStyleGuideHash() {
@@ -19,6 +41,7 @@ function isStyleGuideHash() {
 
 export default function App() {
   const [showStyleGuide, setShowStyleGuide] = useState(isStyleGuideHash);
+  const currentLayer = useCurrentLayer('surface', !showStyleGuide);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -28,6 +51,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
+  const handleAnchorClick = (event, target) => {
+    event.preventDefault();
+    scrollToTarget(target);
+  };
+
   return (
     <SmoothScroll>
       <SkipLink href="#main-content" />
@@ -36,22 +64,32 @@ export default function App() {
           <StyleGuide />
         </Suspense>
       ) : (
-        <main id="main-content" tabIndex={-1} className="outline-none">
-          {SHELL_LAYERS.map(({ layer, id, label, nextHref }, index) => (
-            <Layer key={layer} layer={layer} id={id} className="flex min-h-[100svh] items-center">
-              <div className="flex flex-col items-start gap-6">
-                {index === 0 ? (
-                  <h1 className="type-mono text-fg">{label}</h1>
-                ) : (
+        <>
+          <TopBar currentLayer={currentLayer} />
+          <DepthGauge currentLayer={currentLayer} />
+          <main id="main-content" tabIndex={-1} className="outline-none">
+            <Hero />
+            {LOWER_LAYERS.map(({ layer, id, label, nextHref, className }) => (
+              <Layer
+                key={layer}
+                layer={layer}
+                id={id}
+                className={`flex min-h-[100svh] items-center ${className}`}
+              >
+                <div className="flex flex-col items-start gap-6">
                   <h2 className="type-mono text-fg">{label}</h2>
-                )}
-                <Button variant="primary" href={nextHref}>
-                  Continue
-                </Button>
-              </div>
-            </Layer>
-          ))}
-        </main>
+                  <Button
+                    variant="primary"
+                    href={nextHref}
+                    onClick={(event) => handleAnchorClick(event, nextHref)}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </Layer>
+            ))}
+          </main>
+        </>
       )}
     </SmoothScroll>
   );
