@@ -37,6 +37,7 @@ function isEditableTarget(target) {
 export default function App() {
   const [showStyleGuide, setShowStyleGuide] = useState(isStyleGuideHash);
   const [activeOverlay, setActiveOverlay] = useState(null); // null | 'palette' | 'help' | 'terminal'
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [emailToast, setEmailToast] = useState('');
   const currentLayer = useCurrentLayer('surface', !showStyleGuide);
 
@@ -106,7 +107,7 @@ export default function App() {
         return;
       }
 
-      if (activeOverlay !== null) return;
+      if (activeOverlay !== null || lightboxOpen) return;
       if (isEditableTarget(event.target)) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
 
@@ -146,9 +147,9 @@ export default function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeOverlay, showStyleGuide]);
+  }, [activeOverlay, lightboxOpen, showStyleGuide]);
 
-  const overlayOpen = activeOverlay !== null;
+  const overlayOpen = activeOverlay !== null || lightboxOpen;
 
   return (
     <SmoothScroll>
@@ -174,6 +175,7 @@ export default function App() {
                   id="proof"
                   sectionLabel="LAYER 01 · PROOF"
                   className="relative z-20 rounded-t-[28px]"
+                  onLightboxChange={setLightboxOpen}
                 />
               )}
               {costtrackProject && (
@@ -183,6 +185,7 @@ export default function App() {
                   id="system"
                   sectionLabel="LAYER 02 · SYSTEM VIEW"
                   className="relative z-20"
+                  onLightboxChange={setLightboxOpen}
                 />
               )}
               <Layer

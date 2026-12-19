@@ -18,7 +18,7 @@ export const portrait = {
 
 export const projectCards = [
   { id: 'skillgate-dashboard', src: skillgateDashboardSrc, alt: '', w: 1600, h: 564 },
-  { id: 'skillgate-result', src: skillgateResultSrc, alt: '', w: 1600, h: 737 },
+  { id: 'skillgate-result', src: skillgateResultSrc, alt: '', w: 978, h: 881 },
   { id: 'skillgate-assessment', src: skillgateAssessmentMcqSrc, alt: '', w: 1600, h: 747 },
   { id: 'costtrack-landing', src: costtrackLandingSrc, alt: '', w: 1440, h: 900 },
   { id: 'costtrack-analytics', src: costtrackAnalyticsSrc, alt: '', w: 1440, h: 900 },
@@ -51,15 +51,15 @@ export const gallery = {
       id: 'skillgate-result',
       src: skillgateResultSrc,
       caption: 'AI-scored result with skill passport',
-      w: 1600,
-      h: 737,
+      w: 978,
+      h: 881,
     },
     {
       id: 'skillgate-roadmap',
       src: skillgateRoadmapSrc,
       caption: 'Personalised 7-day growth roadmap',
-      w: 1600,
-      h: 750,
+      w: 1171,
+      h: 819,
     },
   ],
   costtrack: [

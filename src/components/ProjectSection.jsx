@@ -22,6 +22,7 @@ export default function ProjectSection({
   id = 'proof',
   sectionLabel = 'LAYER 01 · PROOF',
   className = 'relative z-20 rounded-t-[28px]',
+  onLightboxChange,
 }) {
   const { mode } = useMode();
   const [userView, setUserView] = useState(null);
@@ -205,6 +206,7 @@ export default function ProjectSection({
             projectName={project.name}
             systemViewId={project.systemView}
             idPrefix={idPrefix}
+            onLightboxChange={onLightboxChange}
           />
         </div>
       </div>

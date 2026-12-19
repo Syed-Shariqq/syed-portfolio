@@ -43,15 +43,37 @@ get_dims() {
   exit 1
 }
 
+# Optional filter: pass output filenames as args to regenerate only specific files.
+FILTER=("$@")
+
+should_run() {
+  local target="$1"
+  if (( ${#FILTER[@]} == 0 )); then
+    return 0
+  fi
+  for item in "${FILTER[@]}"; do
+    if [[ "${item}" == "${target}" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
 # Converts one asset with optional percentage crop and quality ladder (82 -> 76 -> 70).
-# Args: src_rel out_name crop_top_pct crop_bottom_pct max_bytes keep_alpha
+# Args: src_rel out_name crop_left_pct crop_right_pct crop_top_pct crop_bottom_pct max_bytes keep_alpha
 convert_asset() {
   local src_rel="$1"
   local out_name="$2"
-  local crop_top_pct="$3"
-  local crop_bottom_pct="$4"
-  local max_bytes="$5"
-  local keep_alpha="$6"
+  local crop_left_pct="$3"
+  local crop_right_pct="$4"
+  local crop_top_pct="$5"
+  local crop_bottom_pct="$6"
+  local max_bytes="$7"
+  local keep_alpha="$8"
+
+  if ! should_run "${out_name}"; then
+    return 0
+  fi
 
   local src_path="${SRC_DIR}/${src_rel}"
   local out_path="${OUT_DIR}/${out_name}"
@@ -64,17 +86,21 @@ convert_asset() {
   local orig_w orig_h
   read -r orig_w orig_h < <(get_dims "${src_path}")
 
-  local crop_y crop_h
+  local crop_x crop_y crop_w crop_h right_px bottom_px
+  crop_x=$(( orig_w * crop_left_pct / 100 ))
+  right_px=$(( orig_w * crop_right_pct / 100 ))
+  crop_w=$(( orig_w - crop_x - right_px ))
+
   crop_y=$(( orig_h * crop_top_pct / 100 ))
-  local bottom_px=$(( orig_h * crop_bottom_pct / 100 ))
+  bottom_px=$(( orig_h * crop_bottom_pct / 100 ))
   crop_h=$(( orig_h - crop_y - bottom_px ))
 
   local args=()
-  if (( crop_top_pct > 0 || crop_bottom_pct > 0 )); then
-    args+=(-crop 0 "${crop_y}" "${orig_w}" "${crop_h}")
+  if (( crop_left_pct > 0 || crop_right_pct > 0 || crop_top_pct > 0 || crop_bottom_pct > 0 )); then
+    args+=(-crop "${crop_x}" "${crop_y}" "${crop_w}" "${crop_h}")
   fi
 
-  if (( orig_w > 1600 )); then
+  if (( crop_w > 1600 )); then
     args+=(-resize 1600 0)
   fi
 
@@ -119,13 +145,13 @@ echo ""
 echo "| Output | Dimensions | Size | Quality | Status |"
 echo "| --- | --- | --- | --- | --- |"
 
-convert_asset "skillgate/landing.png"        "skillgate-landing.webp"        0  10 "${CARD_MAX_BYTES}"     "false"
-convert_asset "skillgate/dashboard.png"      "skillgate-dashboard.webp"      15 10 "${CARD_MAX_BYTES}"     "false"
-convert_asset "skillgate/assessment-mcq.png" "skillgate-assessment-mcq.webp" 0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "skillgate/result.png"         "skillgate-result.webp"         0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "skillgate/roadmap.png"        "skillgate-roadmap.webp"        0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "costtrack/landing.jpeg"       "costtrack-landing.webp"        0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "costtrack/trackedproducts.jpeg" "costtrack-products.webp"     0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "costtrack/analytics.jpeg"     "costtrack-analytics.webp"      0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "costtrack/products.jpeg"      "costtrack-alerts.webp"         0  0  "${CARD_MAX_BYTES}"     "false"
-convert_asset "${PORTRAIT_REL}"              "portrait.webp"                 0  0  "${PORTRAIT_MAX_BYTES}" "true"
+convert_asset "skillgate/landing.png"        "skillgate-landing.webp"        0  0  0  10 "${CARD_MAX_BYTES}"     "false"
+convert_asset "skillgate/dashboard.png"      "skillgate-dashboard.webp"      0  0  15 10 "${CARD_MAX_BYTES}"     "false"
+convert_asset "skillgate/assessment-mcq.png" "skillgate-assessment-mcq.webp" 0  0  0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "skillgate/result.png"         "skillgate-result.webp"         25 24 0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "skillgate/roadmap.png"        "skillgate-roadmap.webp"        20 19 5  4  "${CARD_MAX_BYTES}"     "false"
+convert_asset "costtrack/landing.jpeg"       "costtrack-landing.webp"        0  0  0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "costtrack/trackedproducts.jpeg" "costtrack-products.webp"     0  0  0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "costtrack/analytics.jpeg"     "costtrack-analytics.webp"      0  0  0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "costtrack/products.jpeg"      "costtrack-alerts.webp"         0  0  0  0  "${CARD_MAX_BYTES}"     "false"
+convert_asset "${PORTRAIT_REL}"              "portrait.webp"                 0  0  0  0  "${PORTRAIT_MAX_BYTES}" "true"
