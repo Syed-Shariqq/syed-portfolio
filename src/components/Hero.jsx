@@ -1,11 +1,14 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import Button from './Button';
 import AudienceSelector from './AudienceSelector';
 import HeroCard from './HeroCard';
+import StatStrip from './StatStrip';
 import { portrait, projectCards } from '../data/assets';
+import { useMode } from '../context/ModeContext';
+import { getCtaLabel, getHeroSubline, getStats } from '../lib/content';
 import { scrollToTarget } from '../lib/scroll';
 import { easeStrata } from '../lib/ease';
 
@@ -18,7 +21,7 @@ const CARD_LAYOUTS = [
   {
     id: 'skillgate-dashboard',
     depth: 'back',
-    position: 'hidden md:block top-[14%] left-[4%] lg:left-[6%] w-[18vw] max-w-[240px] z-10',
+    position: 'hidden lg:block top-[10%] left-[4%] w-[16vw] max-w-[215px] z-10',
     floatDuration: 7.6,
     floatDelay: 0.2,
     scrollEnd: { y: 78, scale: 0.96 },
@@ -26,17 +29,17 @@ const CARD_LAYOUTS = [
   {
     id: 'costtrack-analytics',
     depth: 'back',
-    position: 'hidden md:block top-[13%] right-[11%] lg:right-[13%] w-[19vw] max-w-[255px] z-10',
+    position: 'hidden lg:block top-[13%] right-[9%] xl:right-[10%] w-[17vw] max-w-[235px] z-10',
     floatDuration: 8.8,
     floatDelay: 1.1,
     scrollEnd: { y: 92, scale: 0.95 },
   },
-  // Front cards (larger, overlapping portrait edges; 2 peek on mobile)
+  // Front cards (larger, overlapping portrait edges; 2 peek on mobile/tablet)
   {
     id: 'skillgate-result',
     depth: 'front',
     position:
-      'top-[16svh] -left-[10vw] w-[42vw] max-w-[240px] md:top-[22%] md:left-auto md:right-[21%] lg:right-[20%] md:w-[17vw] z-30',
+      'top-[11svh] -left-[10vw] w-[36vw] max-w-[190px] md:top-[14svh] md:left-[2vw] md:w-[24vw] md:max-w-[210px] lg:top-[24%] lg:left-auto lg:right-[14%] xl:right-[13%] lg:w-[15vw] lg:max-w-[215px] z-30',
     floatDuration: 6.4,
     floatDelay: 0.3,
     scrollEnd: { x: 115, y: -44, scale: 1.14, opacity: 0 },
@@ -46,7 +49,7 @@ const CARD_LAYOUTS = [
     id: 'costtrack-landing',
     depth: 'front',
     position:
-      'top-[28svh] -right-[10vw] w-[44vw] max-w-[305px] md:top-[42%] md:right-[7%] lg:right-[9%] md:w-[22vw] z-30',
+      'top-[18svh] -right-[10vw] w-[38vw] max-w-[205px] md:top-[22svh] md:right-[2vw] md:w-[26vw] md:max-w-[225px] lg:top-[44%] lg:right-[5%] xl:right-[6%] lg:w-[19vw] lg:max-w-[265px] z-30',
     floatDuration: 7.1,
     floatDelay: 1.7,
     scrollEnd: { x: 155, y: -56, scale: 1.18, opacity: 0 },
@@ -54,7 +57,7 @@ const CARD_LAYOUTS = [
   {
     id: 'skillgate-assessment',
     depth: 'front',
-    position: 'hidden md:block bottom-[8%] right-[16%] lg:right-[19%] w-[21vw] max-w-[290px] z-30',
+    position: 'hidden lg:block bottom-[7%] right-[11%] xl:right-[12%] w-[18vw] max-w-[245px] z-30',
     floatDuration: 8.2,
     floatDelay: 0.9,
     scrollEnd: { x: 120, y: -76, scale: 1.16, opacity: 0 },
@@ -62,6 +65,19 @@ const CARD_LAYOUTS = [
 ];
 
 export default function Hero() {
+  const { mode } = useMode();
+  const targetSubline = getHeroSubline(mode);
+  const ctaLabel = getCtaLabel(mode);
+  const stats = getStats(mode);
+
+  const [displayedSubline, setDisplayedSubline] = useState(targetSubline);
+  const [sublineVisible, setSublineVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
+
   const heroRef = useRef(null);
   const discParallaxRef = useRef(null);
   const portraitScrollRef = useRef(null);
@@ -73,6 +89,33 @@ export default function Hero() {
   const cardParallaxRefs = useRef([]);
   const cardFloatRefs = useRef([]);
 
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || displayedSubline === targetSubline) return undefined;
+
+    const fadeOutTimer = window.setTimeout(() => {
+      setSublineVisible(false);
+    }, 0);
+
+    const swapTimer = window.setTimeout(() => {
+      setDisplayedSubline(targetSubline);
+      setSublineVisible(true);
+    }, 100);
+
+    return () => {
+      window.clearTimeout(fadeOutTimer);
+      window.clearTimeout(swapTimer);
+    };
+  }, [targetSubline, displayedSubline, reducedMotion]);
+
+  const activeSubline = reducedMotion ? targetSubline : displayedSubline;
+
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -80,13 +123,14 @@ export default function Hero() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const cleanups = [];
 
-        // Load sequence (all <= 0.9s with cubic-bezier(0.22, 1, 0.36, 1))
+        // Load sequence (all <= 0.9s with cubic-bezier(0.22, 1, 0.36, 1)).
+        // Do NOT use clearProps: 'transform' here, or the `.js [data-hero-line]`
+        // stylesheet rule immediately re-applies translateY(108%) and hides the h1.
         gsap.to('[data-hero-line]', {
           y: 0,
           duration: 0.8,
           stagger: 0.06,
           ease: easeStrata,
-          clearProps: 'transform',
         });
 
         gsap.to('[data-hero-portrait]', {
@@ -136,7 +180,7 @@ export default function Hero() {
 
         // Scroll descent scrub anchored to #proof sliding over the sticky hero
         const proofEl = document.getElementById('proof');
-        const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+        const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
         if (proofEl) {
           const descentTl = gsap.timeline({
             scrollTrigger: {
@@ -219,7 +263,7 @@ export default function Hero() {
         });
 
         // Pointer parallax only on desktop fine pointers
-        const finePointerQuery = window.matchMedia('(min-width: 768px) and (pointer: fine)');
+        const finePointerQuery = window.matchMedia('(min-width: 1024px) and (pointer: fine)');
         if (finePointerQuery.matches && heroRef.current) {
           const heroEl = heroRef.current;
           const setters = [];
@@ -315,16 +359,16 @@ export default function Hero() {
       ref={heroRef}
       id="top"
       data-layer="surface"
-      className="relative z-10 min-h-[100svh] overflow-clip bg-layer text-fg md:sticky md:top-0"
+      className="relative z-10 min-h-[100svh] overflow-clip bg-layer text-fg lg:sticky lg:top-0"
     >
       <div
-        className="relative mx-auto flex min-h-[100svh] w-full max-w-container flex-col justify-between px-gutter pb-10 pt-20 md:block md:px-gutter-lg md:pb-0 md:pt-0"
+        className="relative mx-auto flex min-h-[100svh] w-full max-w-container flex-col justify-between px-gutter pb-5 pt-[72px] md:pb-8 lg:block lg:px-gutter-lg lg:pb-0 lg:pt-0"
         style={{ perspective: '1200px' }}
       >
         {/* 1. Sand disc (neutral, cropped at bottom) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[14svh] left-1/2 z-0 h-[56svh] w-[56svh] -translate-x-1/2 md:top-auto md:-bottom-[18vh] md:h-[min(82vw,840px)] md:w-[min(82vw,840px)]"
+          className="pointer-events-none absolute top-[9svh] left-1/2 z-0 h-[36svh] w-[36svh] -translate-x-1/2 md:top-[10svh] md:h-[44svh] md:w-[44svh] lg:top-auto lg:-bottom-[18vh] lg:left-[64%] lg:h-[min(58vw,780px)] lg:w-[min(58vw,780px)]"
         >
           <div ref={discParallaxRef} className="h-full w-full rounded-full bg-hero-disc" />
         </div>
@@ -354,7 +398,7 @@ export default function Hero() {
         {/* 3. Portrait (4:5 reserved aspect ratio to prevent CLS) */}
         <div
           ref={portraitScrollRef}
-          className="relative z-20 mx-auto mt-auto flex h-[54svh] w-full max-w-[340px] items-end justify-center md:pointer-events-none md:absolute md:bottom-0 md:left-1/2 md:mt-0 md:h-[88svh] md:max-w-none md:w-auto md:-translate-x-1/2 will-change-transform"
+          className="relative z-20 mx-auto flex h-[31svh] w-full max-w-[260px] items-end justify-center md:h-[42svh] md:max-w-[360px] lg:pointer-events-none lg:absolute lg:bottom-0 lg:left-[64%] lg:h-[84svh] lg:max-w-none lg:w-auto lg:-translate-x-1/2 will-change-transform"
         >
           <div ref={portraitParallaxRef} className="flex h-full items-end will-change-transform">
             <img
@@ -370,34 +414,41 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* 5. Text block */}
+        {/* 5. Text block — constrained strictly left of portrait on lg+ */}
         <div
           ref={textScrollRef}
-          className="relative z-40 mt-6 flex flex-col items-start gap-5 md:absolute md:bottom-12 md:left-gutter-lg md:mt-0 md:max-w-[46%] lg:bottom-16 will-change-transform"
+          className="relative z-40 mt-3 flex w-full flex-col items-start gap-2.5 md:mt-5 md:gap-4 lg:absolute lg:bottom-8 lg:left-gutter-lg lg:mt-0 lg:max-w-[490px] xl:bottom-10 xl:max-w-[520px] will-change-transform"
         >
           <h1 className="type-hero font-display font-semibold text-fg">
             <span className="block overflow-hidden pb-[0.06em]">
-              <span data-hero-line="" className="block will-change-transform">
+              <span data-hero-line="" className="block whitespace-nowrap will-change-transform">
                 Systems with{' '}
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.08em]">
-              <span data-hero-line="" className="block will-change-transform">
+              <span data-hero-line="" className="block whitespace-nowrap will-change-transform">
                 <em className="font-serif font-normal italic">depth.</em>
               </span>
             </span>
           </h1>
 
-          <p className="type-body text-muted">
-            Second-year CS student in Bengaluru. I build backend-heavy products and ship them:
-            SkillGate and CostTrack are live.
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className={`type-body min-h-[3.3em] text-muted transition-opacity duration-100 ease-[var(--ease-strata)] ${
+              reducedMotion || sublineVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {activeSubline}
           </p>
 
           <AudienceSelector />
 
-          <Button variant="primary" href="#proof" onClick={handleSeeWork} className="mt-1">
-            See the work
+          <Button variant="primary" href="#proof" onClick={handleSeeWork} className="mt-0.5">
+            {ctaLabel}
           </Button>
+
+          <StatStrip stats={stats} />
         </div>
       </div>
 

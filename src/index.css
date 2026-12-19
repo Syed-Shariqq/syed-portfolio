@@ -17,8 +17,8 @@
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
-  --text-hero: clamp(3.5rem, 11vw, 10rem);
-  --text-hero--line-height: 0.9;
+  --text-hero: clamp(2.625rem, min(5.4vw, 9.6svh), 5.625rem);
+  --text-hero--line-height: 0.92;
   --text-hero--letter-spacing: -0.04em;
 
   --text-h2: clamp(2.25rem, 6vw, 5rem);
