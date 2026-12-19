@@ -193,7 +193,12 @@ export const projects = [
     },
     knownLimits: ['Scraper currently supports one site (books.toscrape.com)'],
     systemView: 'scraper',
-    screenshots: ['costtrack-landing', 'costtrack-analytics'],
+    screenshots: [
+      'costtrack-landing',
+      'costtrack-products',
+      'costtrack-analytics',
+      'costtrack-alerts',
+    ],
   },
   {
     slug: 'assignment-reminder',

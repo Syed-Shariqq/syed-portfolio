@@ -7,7 +7,9 @@ import skillgateAssessmentSrc from '../assets/placeholders/skillgate-assessment.
 import skillgateRoadmapSrc from '../assets/placeholders/skillgate-roadmap.svg';
 import skillgateLandingSrc from '../assets/placeholders/skillgate-landing.svg';
 import costtrackLandingSrc from '../assets/placeholders/costtrack-landing.svg';
+import costtrackProductsSrc from '../assets/placeholders/costtrack-products.svg';
 import costtrackAnalyticsSrc from '../assets/placeholders/costtrack-analytics.svg';
+import costtrackAlertsSrc from '../assets/placeholders/costtrack-alerts.svg';
 
 export const portrait = {
   src: portraitSrc,
@@ -65,6 +67,36 @@ export const gallery = {
       id: 'skillgate-landing',
       src: skillgateLandingSrc,
       caption: 'Landing page',
+      w: 1600,
+      h: 1000,
+    },
+  ],
+  costtrack: [
+    {
+      id: 'costtrack-landing',
+      src: costtrackLandingSrc,
+      caption: 'Landing page',
+      w: 1600,
+      h: 1000,
+    },
+    {
+      id: 'costtrack-products',
+      src: costtrackProductsSrc,
+      caption: 'Tracked products',
+      w: 1600,
+      h: 1000,
+    },
+    {
+      id: 'costtrack-analytics',
+      src: costtrackAnalyticsSrc,
+      caption: 'Price history analytics',
+      w: 1600,
+      h: 1000,
+    },
+    {
+      id: 'costtrack-alerts',
+      src: costtrackAlertsSrc,
+      caption: 'Email alerts',
       w: 1600,
       h: 1000,
     },
