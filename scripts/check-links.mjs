@@ -51,15 +51,25 @@ async function checkUrl(url) {
   }
 
   const { status } = response;
-  const isLinkedIn = /^https?:\/\/(www\.)?linkedin\.com\//i.test(url);
+  let hostname = '';
+  try {
+    hostname = new URL(url).hostname.toLowerCase();
+  } catch {
+    hostname = '';
+  }
+  const isBotBlockedHost =
+    hostname === 'linkedin.com' ||
+    hostname.endsWith('.linkedin.com') ||
+    hostname === 'leetcode.com' ||
+    hostname.endsWith('.leetcode.com');
   const isGitHubRepo = /^https?:\/\/(www\.)?github\.com\/[^/]+\/[^/?#]+/i.test(url);
 
-  if (isLinkedIn && status === 999) {
+  if (isBotBlockedHost && (status === 403 || status === 999)) {
     return {
       url,
       status,
       result: 'WARN',
-      note: 'LinkedIn blocks automated requests (HTTP 999); verify manually.',
+      note: 'blocks automated requests; verify manually',
     };
   }
 

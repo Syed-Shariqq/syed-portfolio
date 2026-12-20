@@ -27,7 +27,7 @@ export default function ScrambleLabel({ text, className = '' }) {
       window.cancelAnimationFrame(frameRef.current);
     }
 
-    const duration = 400;
+    const duration = 100;
     const start = performance.now();
     const chars = text.split('');
 

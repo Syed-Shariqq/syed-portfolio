@@ -8,7 +8,9 @@ const ROOT = path.resolve(__dirname, '..');
 const OG_REQUIRED_W = 1200;
 const OG_REQUIRED_H = 630;
 const OG_MAX_BYTES = 300 * 1024;
-const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const JPEG_SOF_MARKERS = new Set([
+  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+]);
 
 async function exists(filePath) {
   try {
@@ -19,18 +21,58 @@ async function exists(filePath) {
   }
 }
 
-function parsePngDimensions(buffer) {
-  if (buffer.length < 24 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
+function parseJpegDimensions(buffer) {
+  if (buffer.length < 4 || buffer[0] !== 0xff || buffer[1] !== 0xd8) {
     return null;
   }
-  const chunkType = buffer.subarray(12, 16).toString('ascii');
-  if (chunkType !== 'IHDR') {
-    return null;
+
+  let offset = 2;
+  while (offset + 1 < buffer.length) {
+    if (buffer[offset] !== 0xff) {
+      return null;
+    }
+    // Skip any 0xFF fill bytes
+    while (offset < buffer.length && buffer[offset] === 0xff) {
+      offset += 1;
+    }
+    if (offset >= buffer.length) {
+      return null;
+    }
+
+    const marker = buffer[offset];
+    offset += 1;
+
+    // Standalone markers without length field (TEM, RST0-RST7)
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      continue;
+    }
+    // EOI or SOS before SOF means no dimensions found
+    if (marker === 0xd9 || marker === 0xda) {
+      return null;
+    }
+
+    if (offset + 1 >= buffer.length) {
+      return null;
+    }
+    const segmentLength = buffer.readUInt16BE(offset);
+    if (segmentLength < 2 || offset + segmentLength > buffer.length) {
+      return null;
+    }
+
+    if (JPEG_SOF_MARKERS.has(marker)) {
+      if (segmentLength < 7) {
+        return null;
+      }
+      return {
+        height: buffer.readUInt16BE(offset + 3),
+        width: buffer.readUInt16BE(offset + 5),
+      };
+    }
+
+    offset += segmentLength;
   }
-  return {
-    width: buffer.readUInt32BE(16),
-    height: buffer.readUInt32BE(20),
-  };
+
+  return null;
 }
 
 async function main() {
@@ -61,25 +103,29 @@ async function main() {
     faviconStat ? `${faviconStat.size} bytes` : 'Missing file'
   );
 
-  // 3. public/og.png (exists, valid PNG, 1200x630, < 300 kB)
-  const ogPath = path.join(ROOT, 'public/og.png');
+  // 3. public/og.jpg (exists, valid JPEG, 1200x630, < 300 kB)
+  const ogPath = path.join(ROOT, 'public/og.jpg');
   const ogStat = await exists(ogPath);
   if (!ogStat) {
-    record('public/og.png', false, 'Missing file');
+    record('public/og.jpg', false, 'Missing file');
   } else {
     const buf = await fs.readFile(ogPath);
-    const dims = parsePngDimensions(buf);
+    const dims = parseJpegDimensions(buf);
     const sizeKb = (ogStat.size / 1024).toFixed(1);
     if (!dims) {
-      record('public/og.png', false, `Not a valid PNG (${sizeKb} kB)`);
+      record('public/og.jpg', false, `Not a valid JPEG (${sizeKb} kB)`);
     } else {
       const dimsOk = dims.width === OG_REQUIRED_W && dims.height === OG_REQUIRED_H;
       const sizeOk = ogStat.size < OG_MAX_BYTES;
       const issues = [];
-      if (!dimsOk) issues.push(`expected ${OG_REQUIRED_W}x${OG_REQUIRED_H}, got ${dims.width}x${dims.height}`);
-      if (!sizeOk) issues.push(`expected < 300 kB, got ${sizeKb} kB`);
+      if (!dimsOk) {
+        issues.push(`expected ${OG_REQUIRED_W}x${OG_REQUIRED_H}, got ${dims.width}x${dims.height}`);
+      }
+      if (!sizeOk) {
+        issues.push(`expected < 300 kB, got ${sizeKb} kB`);
+      }
       record(
-        'public/og.png',
+        'public/og.jpg',
         dimsOk && sizeOk,
         issues.length > 0 ? issues.join('; ') : `${dims.width}x${dims.height}, ${sizeKb} kB`
       );

@@ -32,7 +32,7 @@ In development mode (`npm run dev`), append `#styleguide` to the URL (`/#stylegu
 | `npm run lint`             | Run ESLint across the repo                                                                |
 | `npm run format`           | Format files with Prettier                                                                |
 | `npm run validate:content` | Enforce content honesty rules against `src/data/portfolio.js`                             |
-| `npm run check:assets`     | Check `public/resume.pdf`, `public/og.png` (`1200×630`, `<300 kB`), `favicon.svg`, assets |
+| `npm run check:assets`     | Check `public/resume.pdf`, `public/og.jpg` (`1200×630`, `<300 kB`), `favicon.svg`, assets |
 | `npm run check:links`      | Request external URLs in `portfolio.js` and `index.html` (HEAD→GET, 10s timeout)          |
 | `npm run verify`           | Run `lint`, `build`, `validate:content`, `check:assets`, `check:links` and print summary  |
 
@@ -47,7 +47,7 @@ In development mode (`npm run dev`), append `#styleguide` to the URL (`/#stylegu
 │   ├── favicon.svg            # SS monogram (Daybreak ink & paper)
 │   ├── robots.txt
 │   ├── resume.pdf
-│   └── og.png
+│   └── og.jpg
 ├── scripts/
 │   ├── validate-content.mjs   # Content & honesty guards
 │   ├── check-assets.mjs       # Public asset & assets.js integrity check
